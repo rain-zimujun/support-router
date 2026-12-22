@@ -20,6 +20,18 @@ def test_conversation(conversation):
         context = result.context
 
 
+def test_context_survives_cross_platform_checkouts(tmp_path: Path):
+    path = tmp_path / "hivemall.json"
+    source = (DEFAULT_DIR / path.name).read_text(encoding="utf-8-sig")
+    path.write_bytes(source.encode("utf-8"))
+    first = Router.load(path)
+    context = first.route(Turn(text="退款")).context
+    path.write_bytes(source.replace("\n", "\r\n").encode("utf-8-sig"))
+    second = Router.load(path)
+    assert second.revision == first.revision
+    assert second.route(Turn(text="查进度", context=context)).intent == "AFTERSALE"
+
+
 def test_same_words_different_customers_and_projects():
     mall = MALL.route(Turn(text="退款"))
     school = SCHOOL.route(Turn(text="退款"))

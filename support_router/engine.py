@@ -106,7 +106,8 @@ class Router:
 
     @classmethod
     def load(cls, path: Path):
-        raw = path.read_bytes()
+        # Equivalent checkouts (LF/CRLF and optional UTF-8 BOM) must share context.
+        raw = path.read_text(encoding="utf-8-sig").encode("utf-8")
         spec = Knowledge.model_validate_json(raw)
         if spec.project != path.stem:
             raise ValueError("项目编号必须和 JSON 文件名一致")

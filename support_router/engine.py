@@ -1,0 +1,235 @@
+"""Project-isolated routing. No business APIs, model calls or chat history."""
+
+import hashlib
+import re
+import unicodedata
+from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+Name = Annotated[str, StringConstraints(pattern=r"^[A-Za-z][A-Za-z0-9._-]{0,63}$")]
+Project = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_-]{0,39}$")]
+Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+Kind = Literal["answer", "clarify", "action", "fallback"]
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Intent(Model):
+    kind: Kind
+    reply: str = Field(min_length=1, max_length=600, pattern=r"^[^\r\n]+$")
+    examples: list[Text] = Field(default_factory=list)
+    options: list[Name] = Field(default_factory=list, max_length=8)
+    action: Name | None = None
+
+
+class Pattern(Model):
+    intent: Name
+    pattern: str = Field(min_length=1)
+    unless: str | None = None
+
+
+class Followup(Model):
+    after: list[Name] = Field(min_length=1)
+    choices: dict[str, Name] = Field(min_length=1)
+
+
+class Combination(Model):
+    when: list[Name] = Field(min_length=2)
+    intent: Name
+
+
+class Knowledge(Model):
+    project: Project
+    fallback: Name
+    intents: dict[Name, Intent] = Field(min_length=1)
+    aliases: dict[str, str] = Field(default_factory=dict)
+    correction: str | None = None
+    boundary: str = r"[,。!;?、:]+"
+    filler: str | None = None
+    reset: str | None = None
+    priority: list[Name] = Field(default_factory=list)
+    courtesy: list[Name] = Field(default_factory=list)
+    denials: dict[Name, list[Name]] = Field(default_factory=dict)
+    combinations: list[Combination] = Field(default_factory=list)
+    multiple: Name | None = None
+    whole: list[Pattern] = Field(default_factory=list)
+    followups: list[Followup] = Field(default_factory=list)
+    rules: list[Pattern] = Field(default_factory=list)
+
+
+class Turn(Model):
+    text: Text
+    context: str | None = Field(default=None, max_length=160)
+
+
+class Result(Model):
+    project: Project
+    revision: str
+    intent: Name
+    kind: Kind
+    reply: str
+    action: Name | None
+    options: list[Name]
+    source: Literal["exact", "rule", "followup", "combination", "fallback"]
+    context: str | None
+
+
+def _patterns(rows: list[Pattern]):
+    return [
+        (row.intent, re.compile(row.pattern), re.compile(row.unless) if row.unless else None)
+        for row in rows
+    ]
+
+
+def _scan(patterns, value):
+    for intent, match, exclude in patterns:
+        if match.search(value) and not (exclude and exclude.search(value)):
+            return intent
+    return None
+
+
+def _splitter(pattern):
+    if not pattern:
+        return None
+    compiled = re.compile(pattern)
+    if compiled.groups or compiled.search(""):
+        raise ValueError("分句与改口规则不能有捕获组或匹配空输入")
+    return compiled
+
+
+class Router:
+    """Build indexes once per revision. A turn never changes shared state."""
+
+    @classmethod
+    def load(cls, path: Path):
+        raw = path.read_bytes()
+        spec = Knowledge.model_validate_json(raw)
+        if spec.project != path.stem:
+            raise ValueError("项目编号必须和 JSON 文件名一致")
+        return cls(spec, hashlib.sha256(raw).hexdigest()[:12])
+
+    def __init__(self, spec: Knowledge, revision: str):
+        self.spec = spec
+        self.revision = revision
+        self.prefix = f"{spec.project}/{revision}/"
+        self.split = _splitter(spec.boundary)
+        if not self.split:
+            raise ValueError("分句规则不能为空")
+        self.correct = _splitter(spec.correction)
+        self.filler = re.compile(spec.filler) if spec.filler else None
+        self.reset = re.compile(spec.reset) if spec.reset else None
+        self.whole = _patterns(spec.whole)
+        self.rules = _patterns(spec.rules)
+        self.exact = {}
+        self.followups = {}
+        self.combinations = {}
+        references = {spec.fallback, *spec.priority, *spec.courtesy, *spec.denials}
+        references.update(r.intent for r in spec.whole + spec.rules)
+        for targets in spec.denials.values():
+            references.update(targets)
+        if spec.multiple:
+            references.add(spec.multiple)
+        for combo in spec.combinations:
+            references.update([*combo.when, combo.intent])
+            key = frozenset(combo.when)
+            if key in self.combinations or len(key) != len(combo.when):
+                raise ValueError("同一组合只能配置一次且不能重复意图")
+            self.combinations[key] = combo.intent
+        for followup in spec.followups:
+            references.update([*followup.after, *followup.choices.values()])
+            for previous in followup.after:
+                self.followups.setdefault(previous, []).extend(
+                    (re.compile(pattern), intent) for pattern, intent in followup.choices.items()
+                )
+        missing = references - spec.intents.keys()
+        if missing:
+            raise ValueError(f"未定义的意图 {sorted(missing)}")
+        if spec.intents[spec.fallback].kind != "fallback":
+            raise ValueError("兜底意图必须为 fallback")
+        if "" in spec.aliases:
+            raise ValueError("别名不能为空")
+        for name, item in spec.intents.items():
+            if (item.kind == "action") != bool(item.action):
+                raise ValueError(f"{name} 的 action 与 kind 不匹配")
+            for example in item.examples:
+                phrase = self.normalize(example)
+                if not phrase or self.exact.setdefault(phrase, name) != name:
+                    raise ValueError(f"{name} 有空问法或与其他意图重复")
+
+    def normalize(self, value: str) -> str:
+        value = "".join(unicodedata.normalize("NFKC", value).lower().split())
+        for alias, word in self.spec.aliases.items():
+            value = value.replace(alias, word)
+        return value
+
+    def _match(self, part, previous):
+        for pattern, intent in self.followups.get(previous, ()):
+            if pattern.fullmatch(part):
+                return intent, "followup"
+        if part in self.exact:
+            return self.exact[part], "exact"
+        return _scan(self.rules, part), "rule"
+
+    def _classify(self, value, previous):
+        spec = self.spec
+        fallback = (spec.fallback, "fallback")
+        if not value or len(value) > 300:
+            return fallback
+        # Explicitly configured whole sentences can include punctuation or conjunctions.
+        if value in self.exact:
+            return self._match(value, previous)
+        if self.correct:
+            value = self.correct.split(value)[-1]
+        combined = _scan(self.whole, value)
+        if combined:
+            return combined, "rule"
+        active = {}
+        denial = courtesy = None
+        unknown = False
+        for part in self.split.split(value):
+            if not part or (self.filler and self.filler.fullmatch(part)):
+                continue
+            intent, source = self._match(part, previous)
+            if not intent:
+                unknown = True
+            elif intent in spec.courtesy:
+                courtesy = (intent, source)
+            elif intent in spec.denials:
+                if self.reset and self.reset.fullmatch(part):
+                    active.clear()
+                for target in spec.denials[intent]:
+                    active.pop(target, None)
+                denial = (intent, source)
+            else:
+                active[intent] = source
+        for intent in spec.priority:
+            if intent in active:
+                return intent, active[intent]
+        if len(active) > 1:
+            result = self.combinations.get(frozenset(active), spec.multiple)
+            return (result, "combination") if result else fallback
+        if active:
+            return next(iter(active.items()))
+        return denial or (courtesy if not unknown and courtesy else fallback)
+
+    def route(self, turn: Turn) -> Result:
+        context = turn.context or ""
+        previous = context[len(self.prefix) :] if context.startswith(self.prefix) else None
+        intent, source = self._classify(self.normalize(turn.text), previous)
+        item = self.spec.intents[intent]
+        # A context is only a topic hint, scoped to this project's exact knowledge revision.
+        return Result(
+            project=self.spec.project,
+            revision=self.revision,
+            intent=intent,
+            kind=item.kind,
+            reply=item.reply,
+            action=item.action,
+            options=item.options,
+            source=source,
+            context=self.prefix + intent if intent in self.followups else None,
+        )

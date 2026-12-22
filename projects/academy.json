@@ -1,0 +1,55 @@
+{
+  "project": "academy",
+  "fallback": "OTHER",
+  "aliases": {
+    "课程表": "课表"
+  },
+  "intents": {
+    "WELCOME": {
+      "kind": "answer",
+      "reply": "你好，这里是云杉课堂。你可以咨询选课、课程回放或退课。",
+      "examples": ["你好", "在吗"]
+    },
+    "REFUND_TOPIC": {
+      "kind": "clarify",
+      "reply": "你想了解如何退课，还是查询退课进度？",
+      "options": ["dropGuide", "dropProgress"],
+      "examples": ["退款", "退课"]
+    },
+    "DROP_GUIDE": {
+      "kind": "answer",
+      "reply": "在「我的课程」中打开课程详情，选择「申请退课」。能否办理以页面提示为准。",
+      "examples": ["怎么退课", "如何申请退款"]
+    },
+    "DROP_PROGRESS": {
+      "kind": "answer",
+      "reply": "请在「我的课程」的退课记录中查看审核进度。",
+      "examples": ["退款进度", "退课进度"]
+    },
+    "REPLAY": {
+      "kind": "action",
+      "action": "course.replay",
+      "reply": "请先选择课程，再打开课后回放。",
+      "examples": ["回放", "看回放"]
+    },
+    "OTHER": {
+      "kind": "fallback",
+      "reply": "我可以介绍选课、回放和退课流程，你想了解哪一项？"
+    }
+  },
+  "followups": [
+    {
+      "after": ["REFUND_TOPIC"],
+      "choices": {
+        "怎么申请|第一个|怎么办理": "DROP_GUIDE",
+        "查进度|第二个|到哪了": "DROP_PROGRESS"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "intent": "REPLAY",
+      "pattern": "(?:在哪|怎么)(?:里)?看(?:课程)?回放"
+    }
+  ]
+}

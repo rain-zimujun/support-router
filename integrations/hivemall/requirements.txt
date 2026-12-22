@@ -1,0 +1,11 @@
+-r requirements-gateway.txt
+langchain>=1,<2
+langchain-openai>=1,<2
+langgraph>=1,<2
+python-dotenv>=1.0.0
+
+# RAG（Milvus 向量检索）
+pymilvus>=2.4,<4
+
+# 对话记忆持久化（Redis Checkpointer，需要 Redis 8+ 内置的 RedisJSON/RediSearch）
+langgraph-checkpoint-redis>=0.2,<1

@@ -1,6 +1,6 @@
 # Support Router 接入与部署指南
 
-以下命令均在仓库根目录运行。业务系统的调用方式可参考 [HiveMall 客服网关](https://github.com/rain-zimujun/hivemall-api/blob/master/python-agent/support_gateway.py)。
+以下命令均在仓库根目录运行。接入示例见 [HiveMall 网关与可选购物助手](../integrations/hivemall/README.md)。单独使用路由服务时只需安装根目录的依赖。
 
 ## 本机运行
 

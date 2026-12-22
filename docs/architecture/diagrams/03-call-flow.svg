@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1642" width="1680" height="1642" lang="zh-CN" role="img" aria-labelledby="t d">
+<title id="t">HiveMall · 通话时序  ·  查订单时改口转人工</title><desc id="d">按会话建立电话授权，用户改口立即停止播放并撤销旧许可，Java 在接管时丢弃迟到结果。</desc>
+<style>
+svg{--paper:#f6f8fa;--pale:#eef3f6;--white:#fff;--ink:#132e3e;--mut:#425e70;--border:#c5d5dc;--dim:#93a7b1;--wire:#185da5;--tw:#eaf3ff;--fast:#006b56;--tf:#e5f6ef;--slow:#99500f;--ts:#fff2df;--ops:#6844a4;--to:#f3edff}
+text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;dominant-baseline:central}path{stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:Consolas,"SFMono-Regular","Courier New",monospace}
+</style><defs>
+<marker id="afast" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--fast)" fill="none" stroke-width="2.8"/></marker>
+<marker id="awire" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--wire)" fill="none" stroke-width="2.8"/></marker>
+<marker id="aslow" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--slow)" fill="none" stroke-width="2.8"/></marker>
+<marker id="aops" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--ops)" fill="none" stroke-width="2.8"/></marker>
+<marker id="amut" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--mut)" fill="none" stroke-width="2.8"/></marker>
+<marker id="adim" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--dim)" fill="none" stroke-width="2.8"/></marker>
+</defs>
+<rect class="" x="0" y="0" width="1680" height="1642" rx="0" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="51" y="40" font-size="19" font-weight="700" fill="var(--fast)" text-anchor="start" class="mono" letter-spacing="1.4">HIVEMALL    /    SUPPORT     03</text>
+<text x="48" y="94" font-size="42" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >通话时序  ·  查订单时改口转人工</text>
+<text x="1629" y="43" font-size="20" font-weight="500" fill="var(--mut)" text-anchor="end" class="" >集成提案   ·   master  /  09f2938</text>
+<text x="1629" y="95" font-size="23" font-weight="500" fill="var(--ink)" text-anchor="end" class="" >示例    /    “不用查了，帮我转人工”</text>
+<rect class="node" x="28" y="158" width="278" height="85" rx="14" fill="var(--pale)" stroke="var(--mut)" stroke-width="1.4"/>
+<text x="167" y="186" font-size="22" font-weight="700" fill="var(--ink)" text-anchor="middle" class="" >来电人</text>
+<text x="167" y="219" font-size="18" font-weight="400" fill="var(--mut)" text-anchor="middle" class="" >电话与登录端</text>
+<path d="M167 247L167 1554" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="6 6"/>
+<rect class="node" x="359" y="158" width="278" height="85" rx="14" fill="var(--tf)" stroke="var(--fast)" stroke-width="1.4"/>
+<text x="498" y="186" font-size="22" font-weight="700" fill="var(--ink)" text-anchor="middle" class="" >媒体与路由</text>
+<text x="498" y="219" font-size="18" font-weight="400" fill="var(--mut)" text-anchor="middle" class="" >support:8002</text>
+<path d="M498 247L498 1554" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="6 6"/>
+<rect class="node" x="699" y="158" width="278" height="85" rx="14" fill="var(--tw)" stroke="var(--wire)" stroke-width="1.4"/>
+<text x="838" y="186" font-size="22" font-weight="700" fill="var(--ink)" text-anchor="middle" class="" >会话控制器</text>
+<text x="838" y="219" font-size="18" font-weight="400" fill="var(--mut)" text-anchor="middle" class="" >app:28019</text>
+<path d="M838 247L838 1554" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="6 6"/>
+<rect class="node" x="1037" y="158" width="278" height="85" rx="14" fill="var(--tw)" stroke="var(--wire)" stroke-width="1.4"/>
+<text x="1176" y="186" font-size="22" font-weight="700" fill="var(--ink)" text-anchor="middle" class="" >订单服务</text>
+<text x="1176" y="219" font-size="18" font-weight="400" fill="var(--mut)" text-anchor="middle" class="" >仅授权读取</text>
+<path d="M1176 247L1176 1554" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="6 6"/>
+<rect class="node" x="1371" y="158" width="278" height="85" rx="14" fill="var(--to)" stroke="var(--ops)" stroke-width="1.4"/>
+<text x="1510" y="186" font-size="22" font-weight="700" fill="var(--ink)" text-anchor="middle" class="" >坐席与交换机</text>
+<text x="1510" y="219" font-size="18" font-weight="400" fill="var(--mut)" text-anchor="middle" class="" >管理端 + Asterisk</text>
+<path d="M1510 247L1510 1554" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="6 6"/>
+<rect class="" x="31" y="265" width="1618" height="49" rx="9" fill="var(--tw)" stroke="none" stroke-width="1.5"/>
+<text x="53" y="289" font-size="21" font-weight="600" fill="var(--wire)" text-anchor="start" class="" >A     建立一通匿名电话，用户在已登录的商城里确认只读授权</text>
+<circle cx="167" cy="365" r="4" fill="var(--fast)"/>
+<path d="M173 365L491 365" fill="none" stroke="var(--fast)" stroke-width="2.6" marker-end="url(#afast)"/>
+<rect class="" x="219.0" y="329" width="227" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="332.5" y="345" font-size="18" font-weight="600" fill="var(--fast)" text-anchor="middle" class="" >拨入并询问订单是否发货</text>
+<circle cx="498" cy="418" r="4" fill="var(--wire)"/>
+<path d="M504 418L831 418" fill="none" stroke="var(--wire)" stroke-width="2.6" marker-end="url(#awire)"/>
+<rect class="" x="535.5" y="382" width="265" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="668.0" y="398" font-size="18" font-weight="600" fill="var(--wire)" text-anchor="middle" class="" >申请电话会话，绑定通话标识</text>
+<circle cx="838" cy="471" r="4" fill="var(--wire)"/>
+<path d="M832 471L505 471" fill="none" stroke="var(--wire)" stroke-width="2.6" marker-end="url(#awire)" stroke-dasharray="7 7"/>
+<rect class="" x="592.5" y="435" width="151" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="668.0" y="451" font-size="18" font-weight="600" fill="var(--wire)" text-anchor="middle" class="" >返回限时配对码</text>
+<circle cx="498" cy="524" r="4" fill="var(--fast)"/>
+<path d="M492 524L174 524" fill="none" stroke="var(--fast)" stroke-width="2.6" marker-end="url(#afast)"/>
+<rect class="" x="228.5" y="488" width="208" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="332.5" y="504" font-size="18" font-weight="600" fill="var(--fast)" text-anchor="middle" class="" >播报本通电话的配对码</text>
+<circle cx="167" cy="577" r="4" fill="var(--wire)"/>
+<path d="M173 577L831 577" fill="none" stroke="var(--wire)" stroke-width="2.6" marker-end="url(#awire)"/>
+<rect class="" x="265.5" y="541" width="474" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="502.5" y="557" font-size="18" font-weight="600" fill="var(--wire)" text-anchor="middle" class="" >在登录端输入配对码、选择自己的订单，确认本次授权</text>
+<circle cx="838" cy="630" r="4" fill="var(--wire)"/>
+<path d="M832 630L505 630" fill="none" stroke="var(--wire)" stroke-width="2.6" marker-end="url(#awire)" stroke-dasharray="7 7"/>
+<rect class="" x="488.0" y="594" width="360" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="668.0" y="610" font-size="18" font-weight="600" fill="var(--wire)" text-anchor="middle" class="" >通知授权已生效，随后由来电人继续询问</text>
+<rect class="" x="31" y="661" width="1618" height="49" rx="9" fill="var(--tf)" stroke="none" stroke-width="1.5"/>
+<text x="53" y="685" font-size="21" font-weight="600" fill="var(--fast)" text-anchor="start" class="" >B     第 2 轮查单仍在等待。用户插话时，音频通道先停，Java 随后使旧轮失效。</text>
+<circle cx="167" cy="757" r="4" fill="var(--fast)"/>
+<path d="M173 757L491 757" fill="none" stroke="var(--fast)" stroke-width="2.6" marker-end="url(#afast)"/>
+<rect class="" x="228.5" y="721" width="208" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="332.5" y="737" font-size="18" font-weight="600" fill="var(--fast)" text-anchor="middle" class="" >“那现在发货了吗？”</text>
+<circle cx="498" cy="810" r="4" fill="var(--fast)"/>
+<path d="M504 810L831 810" fill="none" stroke="var(--fast)" stroke-width="2.6" marker-end="url(#afast)"/>
+<rect class="" x="536.5" y="774" width="263" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="668.0" y="790" font-size="18" font-weight="600" fill="var(--fast)" text-anchor="middle" class="" >第 2 轮 · 提议查授权订单</text>
+<circle cx="838" cy="863" r="4" fill="var(--wire)"/>
+<path d="M844 863L1169 863" fill="none" stroke="var(--wire)" stroke-width="2.6" marker-end="url(#awire)"/>
+<rect class="" x="874.5" y="827" width="265" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="1007.0" y="843" font-size="18" font-weight="600" fill="var(--wire)" text-anchor="middle" class="" >按登录身份和订单号重新核验</text>
+<circle cx="167" cy="916" r="4" fill="var(--slow)"/>
+<path d="M173 916L491 916" fill="none" stroke="var(--slow)" stroke-width="2.6" marker-end="url(#aslow)"/>
+<rect class="" x="228.5" y="880" width="208" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="332.5" y="896" font-size="18" font-weight="600" fill="var(--slow)" text-anchor="middle" class="" >“不用查了，转人工”</text>
+<circle cx="498" cy="969" r="4" fill="var(--slow)"/>
+<path d="M504 969L831 969" fill="none" stroke="var(--slow)" stroke-width="2.6" marker-end="url(#aslow)"/>
+<rect class="" x="519.0" y="933" width="298" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="668.0" y="949" font-size="18" font-weight="600" fill="var(--slow)" text-anchor="middle" class="" >先停播，开启第 3 轮并请求接管</text>
+<circle cx="1176" cy="1022" r="4" fill="var(--mut)"/>
+<path d="M1170 1022L845 1022" fill="none" stroke="var(--mut)" stroke-width="2.6" marker-end="url(#amut)" stroke-dasharray="7 7"/>
+<rect class="" x="867.5" y="986" width="279" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="1007.0" y="1002" font-size="18" font-weight="600" fill="var(--mut)" text-anchor="middle" class="" >第 2 轮返回，轮号过期，丢弃</text>
+<rect class="" x="31" y="1056" width="1618" height="49" rx="9" fill="var(--to)" stroke="none" stroke-width="1.5"/>
+<text x="53" y="1080" font-size="21" font-weight="600" fill="var(--ops)" text-anchor="start" class="" >C     认领成功和媒体接通分开确认。只有接通后，人工才获得通话控制权。</text>
+<circle cx="838" cy="1155" r="4" fill="var(--ops)"/>
+<path d="M844 1155L1503 1155" fill="none" stroke="var(--ops)" stroke-width="2.6" marker-end="url(#aops)"/>
+<rect class="" x="1022.5" y="1119" width="303" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="1174.0" y="1135" font-size="18" font-weight="600" fill="var(--ops)" text-anchor="middle" class="" >同一接管请求排队，推送脱敏摘要</text>
+<circle cx="1510" cy="1208" r="4" fill="var(--ops)"/>
+<path d="M1504 1208L845 1208" fill="none" stroke="var(--ops)" stroke-width="2.6" marker-end="url(#aops)" stroke-dasharray="7 7"/>
+<rect class="" x="1032.0" y="1172" width="284" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="1174.0" y="1188" font-size="18" font-weight="600" fill="var(--ops)" text-anchor="middle" class="" >坐席认领成功，电话进入连接中</text>
+<circle cx="838" cy="1261" r="4" fill="var(--wire)"/>
+<path d="M832 1261L505 1261" fill="none" stroke="var(--wire)" stroke-width="2.6" marker-end="url(#awire)"/>
+<rect class="" x="564.0" y="1225" width="208" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="668.0" y="1241" font-size="18" font-weight="600" fill="var(--wire)" text-anchor="middle" class="" >委托媒体服务执行转接</text>
+<circle cx="498" cy="1314" r="4" fill="var(--ops)"/>
+<path d="M504 1314L1503 1314" fill="none" stroke="var(--ops)" stroke-width="2.6" marker-end="url(#aops)"/>
+<rect class="" x="833.5" y="1278" width="341" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="1004.0" y="1294" font-size="18" font-weight="600" fill="var(--ops)" text-anchor="middle" class="" >按接管请求号连接坐席分机并交接媒体</text>
+<circle cx="1510" cy="1367" r="4" fill="var(--ops)"/>
+<path d="M1504 1367L505 1367" fill="none" stroke="var(--ops)" stroke-width="2.6" marker-end="url(#aops)" stroke-dasharray="7 7"/>
+<rect class="" x="852.5" y="1331" width="303" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="1004.0" y="1347" font-size="18" font-weight="600" fill="var(--ops)" text-anchor="middle" class="" >交换机确认坐席与来电通道已桥接</text>
+<circle cx="498" cy="1420" r="4" fill="var(--wire)"/>
+<path d="M504 1420L831 1420" fill="none" stroke="var(--wire)" stroke-width="2.6" marker-end="url(#awire)" stroke-dasharray="7 7"/>
+<rect class="" x="545.0" y="1384" width="246" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="668.0" y="1400" font-size="18" font-weight="600" fill="var(--wire)" text-anchor="middle" class="" >验收接通回执，切换为人工</text>
+<circle cx="1510" cy="1473" r="4" fill="var(--ops)"/>
+<path d="M1504 1473L174 1473" fill="none" stroke="var(--ops)" stroke-width="2.6" marker-end="url(#aops)"/>
+<rect class="" x="696.5" y="1437" width="284" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="838.5" y="1453" font-size="18" font-weight="600" fill="var(--ops)" text-anchor="middle" class="" >人工通话，机器人不再发送音频</text>
+<circle cx="498" cy="1526" r="4" fill="var(--mut)"/>
+<path d="M504 1526L831 1526" fill="none" stroke="var(--mut)" stroke-width="2.6" marker-end="url(#amut)" stroke-dasharray="7 7"/>
+<rect class="" x="554.5" y="1490" width="227" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="668.0" y="1506" font-size="18" font-weight="600" fill="var(--mut)" text-anchor="middle" class="" >挂机清理授权和播放队列</text>
+<text x="46" y="1595" font-size="21" font-weight="500" fill="var(--mut)" text-anchor="start" class="" >异常分支    /    回执不明先核对原请求。明确失败后给出人工留言或工单选项，不能宣布“已接通”。</text>
+</svg>

@@ -1,0 +1,1522 @@
+openapi: 3.0.3
+info:
+  title: HiveMall 客服前端接口草案
+  version: 0.1.0
+  description: 设计提案，尚未部署。以 master 09f2938 为基线。仅描述新增的前端 HTTP 与 SSE 接口。网页音频协议和内网契约见配套设计。登录成功使用原有 token，身份由 Java 解析。
+servers:
+- url: /
+  description: 拟由商城同源网关转发至 Java
+tags:
+- name: 商城端
+- name: 坐席端
+paths:
+  /api/v1/support/sessions:
+    post:
+      tags:
+      - 商城端
+      summary: 建立网页客服会话
+      operationId: openSupportSession
+      security:
+      - mallToken: []
+      responses:
+        '200':
+          description: 检查 resultCode 后读取 data。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/SessionResult'
+                - $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      description: 只接受登录用户。PHONE 只能由内网电话适配器发起。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpenSession'
+  /api/v1/support/sessions/{sessionId}/turns:
+    post:
+      tags:
+      - 商城端
+      summary: 发送文字并取得受理回执
+      operationId: submitTurn
+      security:
+      - mallToken: []
+      responses:
+        '200':
+          description: 检查 resultCode 后读取 data。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/TurnAckResult'
+                - $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      parameters:
+      - in: path
+        name: sessionId
+        schema: &id001
+          type: string
+          minLength: 1
+          maxLength: 96
+          pattern: ^[A-Za-z0-9_-]+$
+        required: true
+        description: sessionId
+      description: 消息通过事件流返回。人工接管后消息仅投递给当前坐席。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendTurn'
+  /api/v1/support/sessions/{sessionId}/voice-tickets:
+    post:
+      tags:
+      - 商城端
+      summary: 申请一次性网页语音连接票据
+      operationId: issueVoiceTicket
+      security:
+      - mallToken: []
+      responses:
+        '200':
+          description: 检查 resultCode 后读取 data。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/VoiceTicketResult'
+                - $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      parameters:
+      - in: path
+        name: sessionId
+        schema: *id001
+        required: true
+        description: sessionId
+      description: 仅限本人的 WEB_VOICE 会话。票据已被消费时要发起新的请求。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Action'
+  /api/v1/support/sessions/{sessionId}/handoffs:
+    post:
+      tags:
+      - 商城端
+      summary: 主动请求人工
+      operationId: requestHandoff
+      security:
+      - mallToken: []
+      responses:
+        '200':
+          description: 检查 resultCode 后读取 data。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/SessionResult'
+                - $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      parameters:
+      - in: path
+        name: sessionId
+        schema: *id001
+        required: true
+        description: sessionId
+      description: 同一会话至多一个进行中的接管请求。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestHandoff'
+  /api/v1/support/sessions/{sessionId}/tickets:
+    post:
+      tags:
+      - 商城端
+      summary: 明确提交客服工单
+      operationId: createSupportTicket
+      security:
+      - mallToken: []
+      responses:
+        '200':
+          description: 检查 resultCode 后读取 data。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/SupportTicketResult'
+                - $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      parameters:
+      - in: path
+        name: sessionId
+        schema: *id001
+        required: true
+        description: sessionId
+      description: 登录用户主动提交。工单只进入客服处理队列，不承诺回电。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTicket'
+  /api/v1/support/phone-links:
+    post:
+      tags:
+      - 商城端
+      summary: 确认授权当前电话只读一笔本人订单的状态
+      operationId: approvePhoneLink
+      security:
+      - mallToken: []
+      responses:
+        '200':
+          description: 检查 resultCode 后读取 data。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/PhoneGrantResult'
+                - $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      description: 核验登录、明确同意、配对码及归属。授权绑定当前通话，超时或转人工即失效。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GrantRequest'
+    get:
+      tags:
+      - 商城端
+      summary: 列出当前登录用户仍有效的电话授权
+      operationId: listPhoneLinks
+      security:
+      - mallToken: []
+      responses:
+        '200':
+          description: 检查 resultCode 后读取 data。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/GrantListResult'
+                - $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+  /api/v1/support/phone-links/{grantId}:
+    delete:
+      tags:
+      - 商城端
+      summary: 撤销本人的电话授权
+      operationId: revokePhoneLink
+      security:
+      - mallToken: []
+      responses:
+        '200':
+          description: 检查 resultCode 后读取 data。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/RevokeAckResult'
+                - $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      parameters:
+      - in: path
+        name: grantId
+        schema: *id001
+        required: true
+        description: grantId
+      description: 撤权幂等，停播并丢弃未输出的私有内容。
+  /manage-api/v1/support/queue:
+    get:
+      tags:
+      - 坐席端
+      summary: 按坐席权限分页读取排队请求
+      operationId: listHandoffs
+      security:
+      - adminToken: []
+      responses:
+        '200':
+          description: 检查 resultCode 后读取 data。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/QueuePageResult'
+                - $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      parameters:
+      - in: query
+        name: cursor
+        schema: *id001
+        required: false
+        description: 上一页返回的 nextCursor。
+  /manage-api/v1/support/sessions/{sessionId}/claim:
+    post:
+      tags:
+      - 坐席端
+      summary: 认领当前接管请求
+      operationId: claimHandoff
+      security:
+      - adminToken: []
+      responses:
+        '200':
+          description: 检查 resultCode 后读取 data。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/SessionResult'
+                - $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      parameters:
+      - in: path
+        name: sessionId
+        schema: *id001
+        required: true
+        description: sessionId
+      description: 校验坐席权限、队列范围、handoffId 和 epoch。电话仅进入 CONNECTING。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimRequest'
+  /manage-api/v1/support/sessions/{sessionId}/replies:
+    post:
+      tags:
+      - 坐席端
+      summary: 向已接管的网页会话回复文字
+      operationId: sendSeatReply
+      security:
+      - adminToken: []
+      responses:
+        '200':
+          description: 检查 resultCode 后读取 data。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/TurnAckResult'
+                - $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      parameters:
+      - in: path
+        name: sessionId
+        schema: *id001
+        required: true
+        description: sessionId
+      description: 只允许指派坐席回复。电话由语音分机交谈。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeatReply'
+  /api/v1/support/sessions/{sessionId}:
+    get:
+      tags:
+      - 商城端
+      summary: 恢复我的网页客服会话
+      operationId: customerReadSession
+      security:
+      - mallToken: []
+      responses:
+        '200':
+          description: 检查 resultCode 后读取 data。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/SessionResult'
+                - $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      parameters:
+      - in: path
+        name: sessionId
+        schema: *id001
+        required: true
+        description: sessionId
+  /api/v1/support/sessions/{sessionId}/events:
+    get:
+      tags:
+      - 商城端
+      summary: 订阅我的网页会话事件
+      operationId: customerSubscribe
+      security:
+      - mallToken: []
+      responses:
+        '200':
+          description: 成功时为 SSE，认证失败可能返回 HTTP 200 的 JSON。先判断 Content-Type。事件定义见 Event。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              example: 'id: 42
+
+                event: message.created
+
+                data: {"seq":42,"sessionId":"s_12","epoch":2,"at":"2026-12-22T03:00:00Z","type":"message.created","phase":"BOT_ACTIVE","actor":"BOT","turnId":"t_7","text":"商城显示这笔订单已出库。"}
+
+
+                '
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '410':
+          description: 游标过期。先取快照，再从 lastSeq 继续。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      parameters:
+      - in: path
+        name: sessionId
+        schema: *id001
+        required: true
+        description: sessionId
+      - in: query
+        name: after
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+          default: 0
+        required: false
+        description: 严格大于该会话中最后已应用的 seq。
+      description: 携带 token 的 fetch 流，忽略已处理 seq。断线按 after 续读。服务端按订阅身份裁剪内容。
+  /api/v1/support/sessions/{sessionId}/close:
+    post:
+      tags:
+      - 商城端
+      summary: 结束我的网页会话
+      operationId: customerClose
+      security:
+      - mallToken: []
+      responses:
+        '200':
+          description: 检查 resultCode 后读取 data。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/SessionResult'
+                - $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      parameters:
+      - in: path
+        name: sessionId
+        schema: *id001
+        required: true
+        description: sessionId
+      description: 提交前检查所有权及 expectedEpoch。关闭后终止播报，撤销授权和连接票据。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Action'
+  /manage-api/v1/support/sessions/{sessionId}:
+    get:
+      tags:
+      - 坐席端
+      summary: 恢复已指派的客服会话
+      operationId: seatReadSession
+      security:
+      - adminToken: []
+      responses:
+        '200':
+          description: 检查 resultCode 后读取 data。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/SessionResult'
+                - $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      parameters:
+      - in: path
+        name: sessionId
+        schema: *id001
+        required: true
+        description: sessionId
+  /manage-api/v1/support/sessions/{sessionId}/events:
+    get:
+      tags:
+      - 坐席端
+      summary: 订阅已指派的会话事件
+      operationId: seatSubscribe
+      security:
+      - adminToken: []
+      responses:
+        '200':
+          description: 成功时为 SSE，认证失败可能返回 HTTP 200 的 JSON。先判断 Content-Type。事件定义见 Event。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              example: 'id: 42
+
+                event: message.created
+
+                data: {"seq":42,"sessionId":"s_12","epoch":2,"at":"2026-12-22T03:00:00Z","type":"message.created","phase":"BOT_ACTIVE","actor":"BOT","turnId":"t_7","text":"商城显示这笔订单已出库。"}
+
+
+                '
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '410':
+          description: 游标过期。先取快照，再从 lastSeq 继续。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      parameters:
+      - in: path
+        name: sessionId
+        schema: *id001
+        required: true
+        description: sessionId
+      - in: query
+        name: after
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+          default: 0
+        required: false
+        description: 严格大于该会话中最后已应用的 seq。
+      description: 携带 token 的 fetch 流，忽略已处理 seq。断线按 after 续读。服务端按订阅身份裁剪内容。
+  /manage-api/v1/support/sessions/{sessionId}/close:
+    post:
+      tags:
+      - 坐席端
+      summary: 结束已指派的会话
+      operationId: seatClose
+      security:
+      - adminToken: []
+      responses:
+        '200':
+          description: 检查 resultCode 后读取 data。
+          headers:
+            X-Access-Token:
+              schema:
+                type: string
+              description: 发生续签时返回。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/SessionResult'
+                - $ref: '#/components/schemas/ErrorResult'
+        '403':
+          description: 无权执行此操作。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '409':
+          description: 接管版本已变更、命令冲突或幂等键复用。刷新后再决定。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        '429':
+          description: 请求过频。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+        default:
+          description: 其他失败。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResult'
+      parameters:
+      - in: path
+        name: sessionId
+        schema: *id001
+        required: true
+        description: sessionId
+      description: 提交前检查所有权及 expectedEpoch。关闭后终止播报，撤销授权和连接票据。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Action'
+components:
+  schemas:
+    OpenSession:
+      type: object
+      properties:
+        clientRequestId: &id002
+          type: string
+          format: uuid
+          description: 一次逻辑请求生成一个 UUID。同一请求重试沿用原值。
+        channel:
+          type: string
+          enum:
+          - WEB_TEXT
+          - WEB_VOICE
+        orderNo: &id003
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: 按字符串传递。Java 重新校验订单归属。
+      additionalProperties: false
+      required:
+      - clientRequestId
+      - channel
+    SendTurn:
+      type: object
+      properties:
+        clientMessageId: *id002
+        expectedEpoch:
+          type: integer
+          format: int64
+          minimum: 0
+        text: &id004
+          type: string
+          minLength: 1
+          maxLength: 1200
+        orderNo: *id003
+      additionalProperties: false
+      required:
+      - clientMessageId
+      - expectedEpoch
+      - text
+    SeatReply:
+      type: object
+      properties:
+        clientMessageId: *id002
+        expectedEpoch:
+          type: integer
+          format: int64
+          minimum: 0
+        text: *id004
+      additionalProperties: false
+      required:
+      - clientMessageId
+      - expectedEpoch
+      - text
+    Action:
+      type: object
+      properties:
+        clientRequestId: *id002
+        expectedEpoch:
+          type: integer
+          format: int64
+          minimum: 0
+      additionalProperties: false
+      required:
+      - clientRequestId
+      - expectedEpoch
+    CreateTicket:
+      type: object
+      properties:
+        clientRequestId: *id002
+        expectedEpoch:
+          type: integer
+          format: int64
+          minimum: 0
+        description: *id004
+      additionalProperties: false
+      required:
+      - clientRequestId
+      - expectedEpoch
+      - description
+    SupportTicket:
+      type: object
+      properties:
+        ticketId: *id001
+        status:
+          type: string
+          enum:
+          - OPEN
+      additionalProperties: false
+      required:
+      - ticketId
+      - status
+    RequestHandoff:
+      type: object
+      properties:
+        clientRequestId: *id002
+        expectedEpoch:
+          type: integer
+          format: int64
+          minimum: 0
+        reason:
+          type: string
+          enum:
+          - USER_REQUEST
+          - UNRESOLVED
+          - ACCESSIBILITY
+      additionalProperties: false
+      required:
+      - clientRequestId
+      - expectedEpoch
+      - reason
+    QueueEntry:
+      type: object
+      properties:
+        sessionId: *id001
+        handoffId: *id001
+        channel: &id006
+          type: string
+          enum:
+          - WEB_TEXT
+          - WEB_VOICE
+          - PHONE
+        epoch:
+          type: integer
+          format: int64
+          minimum: 0
+        queuedAt: &id005
+          type: string
+          format: date-time
+        summary:
+          type: string
+          maxLength: 200
+          description: 按权限脱敏。禁止包含完整订单号、手机号及收货地址。
+      additionalProperties: false
+      required:
+      - sessionId
+      - handoffId
+      - channel
+      - epoch
+      - queuedAt
+      - summary
+    QueuePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/QueueEntry'
+        nextCursor: *id001
+      additionalProperties: false
+      required:
+      - items
+    Event:
+      type: object
+      properties:
+        seq:
+          type: integer
+          format: int64
+          minimum: 0
+        sessionId: *id001
+        epoch:
+          type: integer
+          format: int64
+          minimum: 0
+        at: *id005
+        type:
+          type: string
+          enum:
+          - message.created
+          - turn.accepted
+          - turn.superseded
+          - handoff.queued
+          - handoff.claimed
+          - handoff.connected
+          - handoff.failed
+          - ticket.created
+          - session.closed
+          - session.updated
+        phase: &id007
+          type: string
+          enum:
+          - BOT_ACTIVE
+          - QUEUED
+          - CONNECTING
+          - HUMAN_ACTIVE
+          - CLOSED
+        actor:
+          type: string
+          enum:
+          - CUSTOMER
+          - BOT
+          - AGENT
+          - SYSTEM
+        turnId: *id001
+        clientMessageId: *id002
+        text: *id004
+        handoffId: *id001
+        ticketId: *id001
+        nextAction:
+          type: string
+          enum:
+          - SELECT_ORDER
+          - OPEN_ORDER
+          - OPEN_PHONE_LINK
+          - REQUEST_HANDOFF
+          - CREATE_TICKET
+          - NONE
+      additionalProperties: false
+      required:
+      - seq
+      - sessionId
+      - epoch
+      - at
+      - type
+      - phase
+      - actor
+      description: 同一会话按 seq 递增。SSE 的 id 为 seq，event 为 type，data 为本对象。nextAction 只给动作编号，客户端映射为本地白名单页面。
+    Session:
+      type: object
+      properties:
+        sessionId: *id001
+        channel: *id006
+        phase: *id007
+        epoch:
+          type: integer
+          format: int64
+          minimum: 0
+        lastSeq:
+          type: integer
+          format: int64
+          minimum: 0
+        recentEvents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+        handoffId: *id001
+      additionalProperties: false
+      required:
+      - sessionId
+      - channel
+      - phase
+      - epoch
+      - lastSeq
+      - recentEvents
+      description: 快照和 recentEvents 共用 lastSeq 水位，最多附最近 50 条可见事件。超出重放窗口后用快照重建当前界面。
+    TurnAck:
+      type: object
+      properties:
+        turnId: *id001
+        clientMessageId: *id002
+        epoch:
+          type: integer
+          format: int64
+          minimum: 0
+        acceptedSeq:
+          type: integer
+          format: int64
+          minimum: 0
+      additionalProperties: false
+      required:
+      - turnId
+      - clientMessageId
+      - epoch
+      - acceptedSeq
+    VoiceTicket:
+      type: object
+      properties:
+        ticket:
+          type: string
+          minLength: 16
+          description: 仅在授权的 WSS 首帧发送。一次有效。
+        expiresAt: *id005
+        wsPath:
+          type: string
+          enum:
+          - /support/voice
+      additionalProperties: false
+      required:
+      - ticket
+      - expiresAt
+      - wsPath
+    GrantRequest:
+      type: object
+      properties:
+        clientRequestId: *id002
+        pairingCode:
+          type: string
+          pattern: ^[0-9]{8}$
+          description: 电话中播出的 8 位短期码，保留前导零。
+        orderNo: *id003
+        scope:
+          type: string
+          enum:
+          - ORDER_STATUS_READ
+        approved:
+          type: boolean
+          enum:
+          - true
+      additionalProperties: false
+      required:
+      - clientRequestId
+      - pairingCode
+      - orderNo
+      - scope
+      - approved
+    PhoneGrant:
+      type: object
+      properties:
+        grantId: *id001
+        scope:
+          type: string
+          enum:
+          - ORDER_STATUS_READ
+        expiresAt: *id005
+        maskedOrder:
+          type: string
+          maxLength: 32
+      additionalProperties: false
+      required:
+      - grantId
+      - scope
+      - expiresAt
+      - maskedOrder
+    GrantList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PhoneGrant'
+      additionalProperties: false
+      required:
+      - items
+    RevokeAck:
+      type: object
+      properties:
+        grantId: *id001
+        revoked:
+          type: boolean
+          enum:
+          - true
+      additionalProperties: false
+      required:
+      - grantId
+      - revoked
+    ErrorResult:
+      type: object
+      properties:
+        resultCode:
+          type: integer
+          enum:
+          - 416
+          - 419
+          - 500
+          - 510
+        message:
+          type: string
+        data:
+          type: object
+          nullable: true
+          additionalProperties: true
+      additionalProperties: false
+      required:
+      - resultCode
+      - message
+      description: 按现有项目业务码识别登录失败或参数及业务错误。错误信息不泄露订单、会话、授权码是否存在。
+    SessionResult:
+      type: object
+      properties:
+        resultCode:
+          type: integer
+          enum:
+          - 200
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Session'
+      additionalProperties: false
+      required:
+      - resultCode
+      - message
+      - data
+    TurnAckResult:
+      type: object
+      properties:
+        resultCode:
+          type: integer
+          enum:
+          - 200
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/TurnAck'
+      additionalProperties: false
+      required:
+      - resultCode
+      - message
+      - data
+    VoiceTicketResult:
+      type: object
+      properties:
+        resultCode:
+          type: integer
+          enum:
+          - 200
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/VoiceTicket'
+      additionalProperties: false
+      required:
+      - resultCode
+      - message
+      - data
+    SupportTicketResult:
+      type: object
+      properties:
+        resultCode:
+          type: integer
+          enum:
+          - 200
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/SupportTicket'
+      additionalProperties: false
+      required:
+      - resultCode
+      - message
+      - data
+    PhoneGrantResult:
+      type: object
+      properties:
+        resultCode:
+          type: integer
+          enum:
+          - 200
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PhoneGrant'
+      additionalProperties: false
+      required:
+      - resultCode
+      - message
+      - data
+    GrantListResult:
+      type: object
+      properties:
+        resultCode:
+          type: integer
+          enum:
+          - 200
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/GrantList'
+      additionalProperties: false
+      required:
+      - resultCode
+      - message
+      - data
+    RevokeAckResult:
+      type: object
+      properties:
+        resultCode:
+          type: integer
+          enum:
+          - 200
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/RevokeAck'
+      additionalProperties: false
+      required:
+      - resultCode
+      - message
+      - data
+    QueuePageResult:
+      type: object
+      properties:
+        resultCode:
+          type: integer
+          enum:
+          - 200
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/QueuePage'
+      additionalProperties: false
+      required:
+      - resultCode
+      - message
+      - data
+    ClaimRequest:
+      type: object
+      properties:
+        clientRequestId: *id002
+        expectedEpoch:
+          type: integer
+          format: int64
+          minimum: 0
+        handoffId: *id001
+      additionalProperties: false
+      required:
+      - clientRequestId
+      - expectedEpoch
+      - handoffId
+  securitySchemes:
+    mallToken:
+      type: apiKey
+      name: token
+      in: header
+      description: 原商城用户凭证。
+    adminToken:
+      type: apiKey
+      name: token
+      in: header
+      description: 原后台凭证，并额外校验客服权限。

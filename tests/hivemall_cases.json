@@ -111,5 +111,15 @@
   [["我不想转人工只是想问怎么退货","REFUND_GUIDE"]],
   [["我的地址不对","ADDRESS"]],
   [["我想问发货了没，不对，我是问物流到哪了","TRACKING"]],
-  [["查订单状态","STATUS"],["退款","CLARIFY_REFUND"],["查进度","AFTERSALE"]]
+  [["查订单状态","STATUS"],["退款","CLARIFY_REFUND"],["查进度","AFTERSALE"]],
+  [["我的包裹什么时候到", "TRACKING"]],
+  [["不要转人工", "NO_HANDOFF"]],
+  [["不用找真人", "NO_HANDOFF"]],
+  [["收货地址在哪改", "ADDRESS"]],
+  [["人工", "HANDOFF"]],
+  [["购物车在哪", "CART"]],
+  [["退款", "CLARIFY_REFUND"], ["查进度", "AFTERSALE"], ["那怎么取消", "REFUND_WITHDRAW"], ["不要取消退款", "REFUND_WITHDRAW_DENIED"]],
+  [["查进度", "CLARIFY"]],
+  [["这件多少钱", "PRODUCT"]],
+  [["取消订单", "CANCEL_REQUEST"]]
 ]

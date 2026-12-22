@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1560" width="1680" height="1560" lang="zh-CN" role="img" aria-labelledby="t d">
+<title id="t">HiveMall · 一条消息怎样找到合适的回答</title><desc id="d">入口拿到会话快照后，本地先判定控制请求，再走通用问答和相似度，只有有用的陌生表达才请求模型。</desc>
+<style>
+svg{--paper:#f6f8fa;--pale:#eef3f6;--white:#fff;--ink:#132e3e;--mut:#425e70;--border:#c5d5dc;--dim:#93a7b1;--wire:#185da5;--tw:#eaf3ff;--fast:#006b56;--tf:#e5f6ef;--slow:#99500f;--ts:#fff2df;--ops:#6844a4;--to:#f3edff}
+text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;dominant-baseline:central}path{stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:Consolas,"SFMono-Regular","Courier New",monospace}
+</style><defs>
+<marker id="afast" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--fast)" fill="none" stroke-width="2.8"/></marker>
+<marker id="awire" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--wire)" fill="none" stroke-width="2.8"/></marker>
+<marker id="aslow" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--slow)" fill="none" stroke-width="2.8"/></marker>
+<marker id="aops" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--ops)" fill="none" stroke-width="2.8"/></marker>
+<marker id="amut" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--mut)" fill="none" stroke-width="2.8"/></marker>
+<marker id="adim" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--dim)" fill="none" stroke-width="2.8"/></marker>
+</defs>
+<rect class="" x="0" y="0" width="1680" height="1560" rx="0" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="51" y="40" font-size="19" font-weight="700" fill="var(--fast)" text-anchor="start" class="mono" letter-spacing="1.4">HIVEMALL    /    SUPPORT     02</text>
+<text x="48" y="94" font-size="42" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >一条消息怎样找到合适的回答</text>
+<text x="1629" y="43" font-size="20" font-weight="500" fill="var(--mut)" text-anchor="end" class="" >集成提案   ·   master  /  09f2938</text>
+<text x="1629" y="95" font-size="23" font-weight="500" fill="var(--ink)" text-anchor="end" class="" >示例    /    “我的订单发货了吗？”</text>
+<rect class="" x="50" y="159" width="1580" height="103" rx="14" fill="var(--white)" stroke="var(--border)" stroke-width="1.5"/>
+<g transform="translate(73 194)">
+<path d="M11 6H30" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+<rect class="" x="1" y="3.5" width="5" height="5" rx="1.2" fill="var(--wire)" stroke="none" stroke-width="1.5"/>
+<path d="M11 16H30" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+<rect class="" x="1" y="13.5" width="5" height="5" rx="1.2" fill="var(--wire)" stroke="none" stroke-width="1.5"/>
+<path d="M11 26H30" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+<rect class="" x="1" y="23.5" width="5" height="5" rx="1.2" fill="var(--wire)" stroke="none" stroke-width="1.5"/>
+</g>
+<text x="126" y="194" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >文字消息或最终转写</text>
+<text x="125" y="232" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >草稿只能做预取，不能查单或播报</text>
+<path d="M490 211L565 211" fill="none" stroke="var(--wire)" stroke-width="2.6" marker-end="url(#awire)"/>
+<text x="597" y="194" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >Java 签发的本轮上下文</text>
+<text x="597" y="232" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >会话、轮号、接管版本、确认选项和知识版本</text>
+<path d="M1023 211L1092 211" fill="none" stroke="var(--wire)" stroke-width="2.6" marker-end="url(#awire)"/>
+<text x="1120" y="194" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >Python 本地判断</text>
+<text x="1120" y="232" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >首个满足条件的出口生效</text>
+<text x="65" y="305" font-size="21" font-weight="600" fill="var(--mut)" text-anchor="start" class="" >按顺序判断</text>
+<text x="1005" y="305" font-size="21" font-weight="600" fill="var(--mut)" text-anchor="start" class="" >交给 Java 的下一步</text>
+<rect class="node" x="50" y="333" width="756" height="103" rx="14" fill="var(--white)" stroke="var(--border)" stroke-width="1.5"/>
+<g transform="translate(70 353)">
+<path d="M3 16H14V5H29M14 16H29M14 16V27H29" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+<circle cx="3" cy="16" r="3.2" fill="var(--wire)"/>
+<circle cx="29" cy="5" r="3.2" fill="var(--wire)"/>
+<circle cx="29" cy="16" r="3.2" fill="var(--wire)"/>
+<circle cx="29" cy="27" r="3.2" fill="var(--wire)"/>
+</g>
+<text x="124" y="367" font-size="23" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >01    听清诉求与上下文</text>
+<text x="70" y="409" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >处理否定范围、改口、多个诉求与“第二个”等指代</text>
+<rect class="node" x="991" y="333" width="587" height="103" rx="14" fill="var(--tw)" stroke="var(--wire)" stroke-width="1.5"/>
+<text x="1015" y="366" font-size="23" font-weight="700" fill="var(--wire)" text-anchor="start" class="" >问一个具体问题</text>
+<text x="1015" y="408" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >不确定刚才选哪一项时，重新给出选项。</text>
+<path d="M817 395L980 395" fill="none" stroke="var(--wire)" stroke-width="2.5" marker-end="url(#awire)"/>
+<text x="896" y="369" font-size="19" font-weight="600" fill="var(--wire)" text-anchor="middle" class="" >指代不清</text>
+<path d="M421 441L421 458" fill="none" stroke="var(--wire)" stroke-width="2.2" marker-end="url(#awire)"/>
+<path d="M1588 383L1619 383" fill="none" stroke="var(--wire)" stroke-width="2.3"/>
+<rect class="node" x="50" y="464" width="756" height="103" rx="14" fill="var(--white)" stroke="var(--border)" stroke-width="1.5"/>
+<g transform="translate(70 484)">
+<path d="M3 18V14A13 13 0 0 1 29 14V23Q29 29 22 29H17M2 15h5v9H2ZM25 15h5v9H25Z M21 11a5 5 0 1 1-10 0a5 5 0 1 1 10 0M10 24Q16 15 22 24" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+</g>
+<text x="124" y="498" font-size="23" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >02    识别控制请求和接管状态</text>
+<text x="70" y="540" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >“不用查了，转人工”立即停止原回答。“不要转人工”不能转接。</text>
+<rect class="node" x="991" y="464" width="587" height="103" rx="14" fill="var(--tw)" stroke="var(--wire)" stroke-width="1.5"/>
+<text x="1015" y="497" font-size="23" font-weight="700" fill="var(--wire)" text-anchor="start" class="" >停播、转接或交给坐席</text>
+<text x="1015" y="539" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >人工接管期间，机器人没有发言权。</text>
+<path d="M817 526L980 526" fill="none" stroke="var(--wire)" stroke-width="2.5" marker-end="url(#awire)"/>
+<text x="896" y="500" font-size="19" font-weight="600" fill="var(--wire)" text-anchor="middle" class="" >明确控制</text>
+<path d="M421 572L421 589" fill="none" stroke="var(--wire)" stroke-width="2.2" marker-end="url(#awire)"/>
+<path d="M1588 514L1619 514" fill="none" stroke="var(--wire)" stroke-width="2.3"/>
+<rect class="node" x="50" y="595" width="756" height="103" rx="14" fill="var(--white)" stroke="var(--border)" stroke-width="1.5"/>
+<g transform="translate(70 615)">
+<path d="M16 1L29 6V16Q28 25 16 31Q4 25 3 16V6ZM10 15l5 5 8-9" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+</g>
+<text x="124" y="629" font-size="23" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >03    需要用户数据或业务操作吗？</text>
+<text x="70" y="671" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >区分“去哪查订单”“我的订单发货了吗”“帮我取消订单”</text>
+<rect class="node" x="991" y="595" width="587" height="103" rx="14" fill="var(--tw)" stroke="var(--wire)" stroke-width="1.5"/>
+<text x="1015" y="628" font-size="23" font-weight="700" fill="var(--wire)" text-anchor="start" class="" >查本人订单，或打开办理页面</text>
+<text x="1015" y="670" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >先验证授权和归属。电话里不直接取消订单。</text>
+<path d="M817 657L980 657" fill="none" stroke="var(--wire)" stroke-width="2.5" marker-end="url(#awire)"/>
+<text x="896" y="631" font-size="19" font-weight="600" fill="var(--wire)" text-anchor="middle" class="" >需要业务</text>
+<path d="M421 703L421 720" fill="none" stroke="var(--wire)" stroke-width="2.2" marker-end="url(#awire)"/>
+<path d="M1588 645L1619 645" fill="none" stroke="var(--wire)" stroke-width="2.3"/>
+<rect class="node" x="50" y="726" width="756" height="103" rx="14" fill="var(--white)" stroke="var(--border)" stroke-width="1.5"/>
+<g transform="translate(70 746)">
+<path d="M25 14A11 11 0 1 0 3 14A11 11 0 1 0 25 14M22 22l9 9M8 13h12M8 17h7" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+</g>
+<text x="124" y="760" font-size="23" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >04    整句、短语索引和模板</text>
+<text x="70" y="802" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >校验对象、动作、限定条件与反例，不能只凭“取消”二字。</text>
+<rect class="node" x="991" y="726" width="587" height="103" rx="14" fill="var(--tf)" stroke="var(--fast)" stroke-width="1.5"/>
+<text x="1015" y="759" font-size="23" font-weight="700" fill="var(--fast)" text-anchor="start" class="" >取审核话术与预合成音频</text>
+<text x="1015" y="801" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >“怎么取消订单”可答步骤，不能替用户取消。</text>
+<path d="M817 788L980 788" fill="none" stroke="var(--fast)" stroke-width="2.5" marker-end="url(#afast)"/>
+<text x="896" y="762" font-size="19" font-weight="600" fill="var(--fast)" text-anchor="middle" class="" >唯一命中</text>
+<path d="M421 834L421 851" fill="none" stroke="var(--fast)" stroke-width="2.2" marker-end="url(#afast)"/>
+<path d="M1588 776L1619 776" fill="none" stroke="var(--fast)" stroke-width="2.3"/>
+<rect class="node" x="50" y="857" width="756" height="103" rx="14" fill="var(--white)" stroke="var(--border)" stroke-width="1.5"/>
+<g transform="translate(70 877)">
+<path d="M2 7C2 -1 30 -1 30 7S2 15 2 7V25C2 33 30 33 30 25V7M2 16C2 24 30 24 30 16" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+</g>
+<text x="124" y="891" font-size="23" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >05    相似问法检索</text>
+<text x="70" y="933" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >按不同意图比较字符 TF-IDF 得分和分差，保留冲突证据。</text>
+<rect class="node" x="991" y="857" width="587" height="103" rx="14" fill="var(--tf)" stroke="var(--fast)" stroke-width="1.5"/>
+<text x="1015" y="890" font-size="23" font-weight="700" fill="var(--fast)" text-anchor="start" class="" >只放行已验证的公共咨询</text>
+<text x="1015" y="932" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >对象不一致时，高相似度也不得覆盖限制。</text>
+<path d="M817 919L980 919" fill="none" stroke="var(--fast)" stroke-width="2.5" marker-end="url(#afast)"/>
+<text x="896" y="893" font-size="19" font-weight="600" fill="var(--fast)" text-anchor="middle" class="" >校验通过</text>
+<path d="M421 965L421 982" fill="none" stroke="var(--fast)" stroke-width="2.2" marker-end="url(#afast)"/>
+<path d="M1588 907L1619 907" fill="none" stroke="var(--fast)" stroke-width="2.3"/>
+<rect class="node" x="50" y="988" width="756" height="103" rx="14" fill="var(--white)" stroke="var(--border)" stroke-width="1.5"/>
+<g transform="translate(70 1008)">
+<path d="M11 6H30" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<rect class="" x="1" y="3.5" width="5" height="5" rx="1.2" fill="var(--fast)" stroke="none" stroke-width="1.5"/>
+<path d="M11 16H30" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<rect class="" x="1" y="13.5" width="5" height="5" rx="1.2" fill="var(--fast)" stroke="none" stroke-width="1.5"/>
+<path d="M11 26H30" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<rect class="" x="1" y="23.5" width="5" height="5" rx="1.2" fill="var(--fast)" stroke="none" stroke-width="1.5"/>
+</g>
+<text x="124" y="1022" font-size="23" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >06    区分缺信息、无能力与表达陌生</text>
+<text x="70" y="1064" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >只说“退款”需要追问。没有承运商接口时不推测包裹位置。</text>
+<rect class="node" x="991" y="988" width="587" height="103" rx="14" fill="var(--tf)" stroke="var(--fast)" stroke-width="1.5"/>
+<text x="1015" y="1021" font-size="23" font-weight="700" fill="var(--fast)" text-anchor="start" class="" >追问、说明范围或提出人工服务</text>
+<text x="1015" y="1063" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >已有问题能区分就直接问，不再等待模型。</text>
+<path d="M817 1050L980 1050" fill="none" stroke="var(--fast)" stroke-width="2.5" marker-end="url(#afast)"/>
+<text x="896" y="1024" font-size="19" font-weight="600" fill="var(--fast)" text-anchor="middle" class="" >有明确去向</text>
+<path d="M421 1096L421 1113" fill="none" stroke="var(--fast)" stroke-width="2.2" marker-end="url(#afast)"/>
+<path d="M1588 1038L1619 1038" fill="none" stroke="var(--fast)" stroke-width="2.3"/>
+<rect class="node" x="50" y="1119" width="756" height="103" rx="14" fill="var(--white)" stroke="var(--border)" stroke-width="1.5"/>
+<g transform="translate(70 1139)">
+<path d="M29 16A13 13 0 1 1 3 16A13 13 0 1 1 29 16M16 7v10l6 3" fill="none" stroke="var(--slow)" stroke-width="2.2"/>
+</g>
+<text x="124" y="1153" font-size="23" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >07    调用模型之前检查</text>
+<text x="70" y="1195" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >有合法候选、预期能改变下一步、本轮没调过、剩余时间足够。</text>
+<rect class="node" x="991" y="1119" width="587" height="103" rx="14" fill="var(--ts)" stroke="var(--slow)" stroke-width="1.5"/>
+<text x="1015" y="1152" font-size="23" font-weight="700" fill="var(--slow)" text-anchor="start" class="" >使用本地预案</text>
+<text x="1015" y="1194" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >模型不可用时，固定问题、查单和转接仍可用。</text>
+<path d="M817 1181L980 1181" fill="none" stroke="var(--slow)" stroke-width="2.5" marker-end="url(#aslow)"/>
+<text x="896" y="1155" font-size="19" font-weight="600" fill="var(--slow)" text-anchor="middle" class="" >任一不满足</text>
+<path d="M421 1227L421 1244" fill="none" stroke="var(--slow)" stroke-width="2.2" marker-end="url(#aslow)"/>
+<path d="M1588 1169L1619 1169" fill="none" stroke="var(--slow)" stroke-width="2.3"/>
+<rect class="node" x="50" y="1250" width="756" height="103" rx="14" fill="var(--white)" stroke="var(--border)" stroke-width="1.5"/>
+<g transform="translate(70 1270)">
+<circle cx="4" cy="8" r="3.1" fill="var(--slow)"/>
+<circle cx="4" cy="24" r="3.1" fill="var(--slow)"/>
+<circle cx="16" cy="4" r="3.1" fill="var(--slow)"/>
+<circle cx="16" cy="16" r="3.1" fill="var(--slow)"/>
+<circle cx="16" cy="28" r="3.1" fill="var(--slow)"/>
+<circle cx="28" cy="8" r="3.1" fill="var(--slow)"/>
+<circle cx="28" cy="24" r="3.1" fill="var(--slow)"/>
+<path d="M4 8L16 4L28 8L16 16L4 8M4 24L16 16L28 24L16 28Z" fill="none" stroke="var(--slow)" stroke-width="2.2"/>
+</g>
+<text x="124" y="1284" font-size="23" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >08    模型只提名一个意图或放弃</text>
+<text x="70" y="1326" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >固定业务编号，结果须匹配本轮允许集合。不能调用购物写工具。</text>
+<rect class="node" x="991" y="1250" width="587" height="103" rx="14" fill="var(--ts)" stroke="var(--slow)" stroke-width="1.5"/>
+<text x="1015" y="1283" font-size="23" font-weight="700" fill="var(--slow)" text-anchor="start" class="" >确认问题或回到本地预案</text>
+<text x="1015" y="1325" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >用户确认后单独开新轮，再检查业务条件。</text>
+<path d="M817 1312L980 1312" fill="none" stroke="var(--slow)" stroke-width="2.5" marker-end="url(#aslow)"/>
+<text x="896" y="1286" font-size="19" font-weight="600" fill="var(--slow)" text-anchor="middle" class="" >复核后</text>
+<path d="M1588 1300L1619 1300" fill="none" stroke="var(--slow)" stroke-width="2.3"/>
+<path d="M1619 383L1619 1394" fill="none" stroke="var(--wire)" stroke-width="2.6" marker-end="url(#awire)"/>
+<circle cx="1619" cy="383" r="4.7" fill="var(--wire)"/>
+<circle cx="1619" cy="514" r="4.7" fill="var(--wire)"/>
+<circle cx="1619" cy="645" r="4.7" fill="var(--wire)"/>
+<circle cx="1619" cy="776" r="4.7" fill="var(--wire)"/>
+<circle cx="1619" cy="907" r="4.7" fill="var(--wire)"/>
+<circle cx="1619" cy="1038" r="4.7" fill="var(--wire)"/>
+<circle cx="1619" cy="1169" r="4.7" fill="var(--wire)"/>
+<circle cx="1619" cy="1300" r="4.7" fill="var(--wire)"/>
+<rect class="" x="50" y="1405" width="1580" height="103" rx="16" fill="var(--tw)" stroke="var(--wire)" stroke-width="1.5"/>
+<g transform="translate(74 1438)">
+<path d="M16 1L29 6V16Q28 25 16 31Q4 25 3 16V6ZM10 15l5 5 8-9" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+</g>
+<text x="132" y="1438" font-size="25" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >唯一提交点  ·  Java 再验身份、会话、轮号、接管版本与业务条件</text>
+<text x="132" y="1478" font-size="21" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >“已出库”来自订单状态 3。没有真实轨迹时，不能回答所在城市或到达时间。</text>
+</svg>

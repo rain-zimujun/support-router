@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1510" width="1680" height="1510" lang="zh-CN" role="img" aria-labelledby="t d">
+<title id="t">HiveMall · 客服系统接入全景</title><desc id="d">商城网页和管理端由 Java 接入。语音服务处理音频与路由，Java 负责会话、业务动作与接管。</desc>
+<style>
+svg{--paper:#f6f8fa;--pale:#eef3f6;--white:#fff;--ink:#132e3e;--mut:#425e70;--border:#c5d5dc;--dim:#93a7b1;--wire:#185da5;--tw:#eaf3ff;--fast:#006b56;--tf:#e5f6ef;--slow:#99500f;--ts:#fff2df;--ops:#6844a4;--to:#f3edff}
+text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;dominant-baseline:central}path{stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:Consolas,"SFMono-Regular","Courier New",monospace}
+</style><defs>
+<marker id="afast" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--fast)" fill="none" stroke-width="2.8"/></marker>
+<marker id="awire" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--wire)" fill="none" stroke-width="2.8"/></marker>
+<marker id="aslow" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--slow)" fill="none" stroke-width="2.8"/></marker>
+<marker id="aops" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--ops)" fill="none" stroke-width="2.8"/></marker>
+<marker id="amut" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--mut)" fill="none" stroke-width="2.8"/></marker>
+<marker id="adim" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="12" refY="8"><path d="M2 2L12 8 2 14" stroke="var(--dim)" fill="none" stroke-width="2.8"/></marker>
+</defs>
+<rect class="" x="0" y="0" width="1680" height="1510" rx="0" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="51" y="40" font-size="19" font-weight="700" fill="var(--fast)" text-anchor="start" class="mono" letter-spacing="1.4">HIVEMALL    /    SUPPORT     01</text>
+<text x="48" y="94" font-size="42" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >客服系统接入全景</text>
+<text x="1629" y="43" font-size="20" font-weight="500" fill="var(--mut)" text-anchor="end" class="" >集成提案   ·   master  /  09f2938</text>
+<text x="1629" y="95" font-size="23" font-weight="500" fill="var(--ink)" text-anchor="end" class="" >Java 统一管理会话和业务，Python 负责听、判、说</text>
+<rect class="node" x="48" y="152" width="372" height="144" rx="15" fill="var(--white)" stroke="var(--wire)" stroke-width="1.5"/>
+<g transform="translate(67 169)">
+<path d="M11 6H30" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+<rect class="" x="1" y="3.5" width="5" height="5" rx="1.2" fill="var(--wire)" stroke="none" stroke-width="1.5"/>
+<path d="M11 16H30" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+<rect class="" x="1" y="13.5" width="5" height="5" rx="1.2" fill="var(--wire)" stroke="none" stroke-width="1.5"/>
+<path d="M11 26H30" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+<rect class="" x="1" y="23.5" width="5" height="5" rx="1.2" fill="var(--wire)" stroke="none" stroke-width="1.5"/>
+</g>
+<text x="116" y="185" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >商城页面 · 新增</text>
+<text x="69" y="226.25" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >客服会话、订单页入口</text>
+<text x="69" y="268.75" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >登录后发送文本与授权</text>
+<rect class="node" x="452" y="152" width="372" height="144" rx="15" fill="var(--white)" stroke="var(--wire)" stroke-width="1.5"/>
+<g transform="translate(471 169)">
+<path d="M3 18V14A13 13 0 0 1 29 14V23Q29 29 22 29H17M2 15h5v9H2ZM25 15h5v9H25Z M21 11a5 5 0 1 1-10 0a5 5 0 1 1 10 0M10 24Q16 15 22 24" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+</g>
+<text x="520" y="185" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >管理后台 · 新增</text>
+<text x="473" y="226.25" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >排队、认领、回复、结案</text>
+<text x="473" y="268.75" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >员工身份与客服权限</text>
+<rect class="node" x="856" y="152" width="372" height="144" rx="15" fill="var(--white)" stroke="var(--fast)" stroke-width="1.5"/>
+<g transform="translate(875 169)">
+<path d="M0 11v10" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<path d="M5 6v20" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<path d="M10 12v8" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<path d="M15 1v30" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<path d="M20 7v18" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<path d="M25 11v10" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<path d="M30 7v18" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+</g>
+<text x="924" y="185" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >网页语音 · 新增</text>
+<text x="877" y="226.25" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >向 Java 申请一次性短票</text>
+<text x="877" y="268.75" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >WSS 传音频和控制事件</text>
+<rect class="node" x="1260" y="152" width="372" height="144" rx="15" fill="var(--white)" stroke="var(--fast)" stroke-width="1.5"/>
+<g transform="translate(1279 169)">
+<path d="M5 2L13 9L9 15Q13 22 19 23L24 19L31 25L27 31Q14 31 3 14Q-2 6 5 2Z M19 3Q29 4 30 13M19 9Q24 10 24 14" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+</g>
+<text x="1328" y="185" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >电话接入 · 可选</text>
+<text x="1281" y="226.25" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >SIP 分机或运营商线路</text>
+<text x="1281" y="268.75" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >Asterisk 控制与媒体通道</text>
+<path d="M234 306L234 378" fill="none" stroke="var(--wire)" stroke-width="2.5" marker-end="url(#awire)" marker-start="url(#awire)"/>
+<rect class="" x="100.0" y="326" width="268" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="234" y="342" font-size="18" font-weight="600" fill="var(--wire)" text-anchor="middle" class="" >/api/v1/support</text>
+<path d="M638 306L638 378" fill="none" stroke="var(--wire)" stroke-width="2.5" marker-end="url(#awire)" marker-start="url(#awire)"/>
+<rect class="" x="504.0" y="326" width="268" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="638" y="342" font-size="18" font-weight="600" fill="var(--wire)" text-anchor="middle" class="" >/manage-api/v1/support</text>
+<path d="M1042 306L1042 378" fill="none" stroke="var(--fast)" stroke-width="2.5" marker-end="url(#afast)" marker-start="url(#afast)"/>
+<rect class="" x="908.0" y="326" width="268" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="1042" y="342" font-size="18" font-weight="600" fill="var(--fast)" text-anchor="middle" class="" >WSS · 音频帧</text>
+<path d="M1446 306L1446 378" fill="none" stroke="var(--fast)" stroke-width="2.5" marker-end="url(#afast)" marker-start="url(#afast)"/>
+<rect class="" x="1312.0" y="326" width="268" height="32" rx="6" fill="var(--paper)" stroke="none" stroke-width="1.5"/>
+<text x="1446" y="342" font-size="18" font-weight="600" fill="var(--fast)" text-anchor="middle" class="" >ARI + 媒体 WebSocket</text>
+<rect class="" x="48" y="389" width="665" height="728" rx="19" fill="var(--tw)" stroke="var(--wire)" stroke-width="1.7"/>
+<text x="71" y="427" font-size="25" font-weight="700" fill="var(--wire)" text-anchor="start" class="" >商城后端  ·  app:28019</text>
+<text x="691" y="427" font-size="19" font-weight="500" fill="var(--wire)" text-anchor="end" class="" >原有 Spring Boot 内新增客服模块</text>
+<rect class="" x="967" y="389" width="665" height="728" rx="19" fill="var(--tf)" stroke="var(--fast)" stroke-width="1.7"/>
+<text x="990" y="427" font-size="25" font-weight="700" fill="var(--fast)" text-anchor="start" class="" >语音与路由  ·  support:8002</text>
+<text x="1610" y="427" font-size="19" font-weight="500" fill="var(--fast)" text-anchor="end" class="" >新增独立进程</text>
+<rect class="node" x="70" y="465" width="621" height="135" rx="15" fill="var(--white)" stroke="none" stroke-width="1.5"/>
+<g transform="translate(89 482)">
+<path d="M16 1L29 6V16Q28 25 16 31Q4 25 3 16V6ZM10 15l5 5 8-9" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+</g>
+<text x="138" y="498" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >接入与身份</text>
+<text x="91" y="537.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >现有 token 鉴权，区分商城用户和客服员工</text>
+<text x="91" y="575.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >电话初始匿名，经登录端明确授权后才可查单</text>
+<path d="M380 605L380 623" fill="none" stroke="var(--wire)" stroke-width="2.4" marker-end="url(#awire)"/>
+<rect class="node" x="70" y="629" width="621" height="135" rx="15" fill="var(--white)" stroke="none" stroke-width="1.5"/>
+<g transform="translate(89 646)">
+<path d="M3 16H14V5H29M14 16H29M14 16V27H29" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+<circle cx="3" cy="16" r="3.2" fill="var(--wire)"/>
+<circle cx="29" cy="5" r="3.2" fill="var(--wire)"/>
+<circle cx="29" cy="16" r="3.2" fill="var(--wire)"/>
+<circle cx="29" cy="27" r="3.2" fill="var(--wire)"/>
+</g>
+<text x="138" y="662" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >会话控制器</text>
+<text x="91" y="701.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >按会话串行裁决，绑定轮号、接管版本与知识版本</text>
+<text x="91" y="739.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >文本请求、语音提案和人工事件复用同一套规则</text>
+<path d="M380 769L380 787" fill="none" stroke="var(--wire)" stroke-width="2.4" marker-end="url(#awire)"/>
+<rect class="node" x="70" y="793" width="621" height="135" rx="15" fill="var(--white)" stroke="none" stroke-width="1.5"/>
+<g transform="translate(89 810)">
+<path d="M25 14A11 11 0 1 0 3 14A11 11 0 1 0 25 14M22 22l9 9M8 13h12M8 17h7" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+</g>
+<text x="138" y="826" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >业务适配与答复</text>
+<text x="91" y="865.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >复用订单归属校验和商品服务，只返回允许字段</text>
+<text x="91" y="903.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >审核话术、定向追问、订单状态、人工服务请求</text>
+<path d="M380 933L380 951" fill="none" stroke="var(--wire)" stroke-width="2.4" marker-end="url(#awire)"/>
+<rect class="node" x="70" y="957" width="621" height="135" rx="15" fill="var(--white)" stroke="none" stroke-width="1.5"/>
+<g transform="translate(89 974)">
+<path d="M3 18V14A13 13 0 0 1 29 14V23Q29 29 22 29H17M2 15h5v9H2ZM25 15h5v9H25Z M21 11a5 5 0 1 1-10 0a5 5 0 1 1 10 0M10 24Q16 15 22 24" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+</g>
+<text x="138" y="990" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >人工接管与消息</text>
+<text x="91" y="1029.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >认领、媒体交接、回复和结案分别记录</text>
+<text x="91" y="1067.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >前端用事件序号断线补取，重复请求不重复执行</text>
+<rect class="node" x="989" y="465" width="621" height="135" rx="15" fill="var(--white)" stroke="none" stroke-width="1.5"/>
+<g transform="translate(1008 482)">
+<path d="M0 11v10" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<path d="M5 6v20" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<path d="M10 12v8" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<path d="M15 1v30" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<path d="M20 7v18" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<path d="M25 11v10" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<path d="M30 7v18" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+</g>
+<text x="1057" y="498" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >媒体适配、断句与语音识别</text>
+<text x="1010" y="537.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >网页和电话统一为 16 kHz 单声道 PCM</text>
+<text x="1010" y="575.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >检测插话时先停播，最终转写才交给路由</text>
+<rect class="node" x="989" y="629" width="621" height="135" rx="15" fill="var(--white)" stroke="none" stroke-width="1.5"/>
+<g transform="translate(1008 646)">
+<path d="M3 16H14V5H29M14 16H29M14 16V27H29" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+<circle cx="3" cy="16" r="3.2" fill="var(--fast)"/>
+<circle cx="29" cy="5" r="3.2" fill="var(--fast)"/>
+<circle cx="29" cy="16" r="3.2" fill="var(--fast)"/>
+<circle cx="29" cy="27" r="3.2" fill="var(--fast)"/>
+</g>
+<text x="1057" y="662" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >进程内意图路由</text>
+<text x="1010" y="701.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >识别改口和指代，核对整句、动作与反例</text>
+<text x="1010" y="739.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >相似度只补候选，缺信息直接追问</text>
+<rect class="node" x="989" y="793" width="621" height="135" rx="15" fill="var(--white)" stroke="none" stroke-width="1.5"/>
+<g transform="translate(1008 810)">
+<path d="M2 12H8L17 4V28L8 20H2ZM22 10q6 6 0 12M26 5q10 11 0 22" fill="none" stroke="var(--fast)" stroke-width="2.2"/>
+</g>
+<text x="1057" y="826" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >播报与打断</text>
+<text x="1010" y="865.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >标准话术复用公共音频，订单数据仅本次合成</text>
+<text x="1010" y="903.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >回送前检查播放许可，区分已发送与已播完</text>
+<rect class="node" x="989" y="957" width="621" height="135" rx="15" fill="var(--white)" stroke="none" stroke-width="1.5"/>
+<g transform="translate(1008 974)">
+<path d="M29 16A13 13 0 1 1 3 16A13 13 0 1 1 29 16M16 7v10l6 3" fill="none" stroke="var(--slow)" stroke-width="2.2"/>
+</g>
+<text x="1057" y="990" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >可选模型调用与超时</text>
+<text x="1010" y="1029.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >只有陌生表达、有合法候选且来得及时才调用</text>
+<text x="1010" y="1067.0" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >模型只提名或放弃，无法执行任何订单操作</text>
+<path d="M1299 605L1299 623" fill="none" stroke="var(--fast)" stroke-width="2.4" marker-end="url(#afast)"/>
+<path d="M1613 697H1656V1024H1613" fill="none" stroke="var(--slow)" stroke-width="2.6" marker-end="url(#aslow)" marker-start="url(#aslow)" stroke-dasharray="8 6"/>
+<path d="M986 859H976V531H986" fill="none" stroke="var(--fast)" stroke-width="2.1" marker-end="url(#afast)"/>
+<path d="M726 535L954 535" fill="none" stroke="var(--wire)" stroke-width="2.5" marker-end="url(#awire)" marker-start="url(#awire)"/>
+<text x="840" y="514" font-size="18" font-weight="600" fill="var(--wire)" text-anchor="middle" class="" >身份绑定与开轮</text>
+<path d="M726 670L954 670" fill="none" stroke="var(--fast)" stroke-width="2.5" marker-end="url(#afast)" marker-start="url(#afast)"/>
+<text x="840" y="649" font-size="18" font-weight="600" fill="var(--fast)" text-anchor="middle" class="" >文本请求与提案</text>
+<path d="M954 744L726 744" fill="none" stroke="var(--fast)" stroke-width="2.5" marker-end="url(#afast)"/>
+<text x="840" y="723" font-size="18" font-weight="600" fill="var(--fast)" text-anchor="middle" class="" >语音决策提案</text>
+<path d="M726 862L954 862" fill="none" stroke="var(--wire)" stroke-width="2.5" marker-end="url(#awire)"/>
+<text x="840" y="841" font-size="18" font-weight="600" fill="var(--wire)" text-anchor="middle" class="" >已批准的播放内容</text>
+<path d="M726 1021L954 1021" fill="none" stroke="var(--mut)" stroke-width="2.5" marker-end="url(#amut)" marker-start="url(#amut)" stroke-dasharray="7 6"/>
+<text x="840" y="1000" font-size="18" font-weight="600" fill="var(--mut)" text-anchor="middle" class="" >通话控制与回执</text>
+<rect class="" x="48" y="1173" width="1175" height="222" rx="17" fill="var(--white)" stroke="var(--border)" stroke-width="1.5"/>
+<text x="73" y="1209" font-size="24" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >复用商城基础设施</text>
+<text x="1196" y="1209" font-size="19" font-weight="500" fill="var(--mut)" text-anchor="end" class="" >会话写入由 Java 统一负责</text>
+<rect class="node" x="72" y="1243" width="357" height="131" rx="15" fill="var(--tw)" stroke="none" stroke-width="1.5"/>
+<g transform="translate(91 1260)">
+<path d="M2 7C2 -1 30 -1 30 7S2 15 2 7V25C2 33 30 33 30 25V7M2 16C2 24 30 24 30 16" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+</g>
+<text x="140" y="1276" font-size="23" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >MySQL</text>
+<text x="93" y="1314.0" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >会话、消息、工单</text>
+<text x="93" y="1350.0" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >权威状态和事件记录</text>
+<rect class="node" x="455" y="1243" width="357" height="131" rx="15" fill="var(--tw)" stroke="none" stroke-width="1.5"/>
+<g transform="translate(474 1260)">
+<path d="M29 16A13 13 0 1 1 3 16A13 13 0 1 1 29 16M16 7v10l6 3" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+</g>
+<text x="523" y="1276" font-size="23" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >Redis</text>
+<text x="476" y="1314.0" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >短票、短期授权、限流</text>
+<text x="476" y="1350.0" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >与购物助手记忆分开</text>
+<rect class="node" x="840" y="1243" width="357" height="131" rx="15" fill="var(--tw)" stroke="none" stroke-width="1.5"/>
+<g transform="translate(859 1260)">
+<path d="M0 10H30M22 2L30 10L22 18M31 23H2M10 15L2 23L10 31" fill="none" stroke="var(--wire)" stroke-width="2.2"/>
+</g>
+<text x="908" y="1276" font-size="23" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >RabbitMQ</text>
+<text x="861" y="1314.0" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >质检和异步通知</text>
+<text x="861" y="1350.0" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >与订单队列隔离</text>
+<rect class="node" x="1251" y="1173" width="381" height="222" rx="15" fill="var(--ts)" stroke="var(--slow)" stroke-width="1.5"/>
+<g transform="translate(1270 1190)">
+<circle cx="4" cy="8" r="3.1" fill="var(--slow)"/>
+<circle cx="4" cy="24" r="3.1" fill="var(--slow)"/>
+<circle cx="16" cy="4" r="3.1" fill="var(--slow)"/>
+<circle cx="16" cy="16" r="3.1" fill="var(--slow)"/>
+<circle cx="16" cy="28" r="3.1" fill="var(--slow)"/>
+<circle cx="28" cy="8" r="3.1" fill="var(--slow)"/>
+<circle cx="28" cy="24" r="3.1" fill="var(--slow)"/>
+<path d="M4 8L16 4L28 8L16 16L4 8M4 24L16 16L28 24L16 28Z" fill="none" stroke="var(--slow)" stroke-width="2.2"/>
+</g>
+<text x="1319" y="1206" font-size="22" font-weight="700" fill="var(--ink)" text-anchor="start" class="" >购物助手  ·  agent:8001</text>
+<text x="1272" y="1246.375" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >保留既有 /agent/chat</text>
+<text x="1272" y="1287.125" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >客服只调新增的提名接口</text>
+<text x="1272" y="1327.875" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >不续跑购物助手的写操作</text>
+<text x="1272" y="1368.625" font-size="19" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >未配置模型仍能回答常见问题</text>
+<path d="M381 1126L381 1163" fill="none" stroke="var(--wire)" stroke-width="2.4" marker-end="url(#awire)" marker-start="url(#awire)"/>
+<path d="M1442 1126L1442 1163" fill="none" stroke="var(--slow)" stroke-width="2.4" marker-end="url(#aslow)" marker-start="url(#aslow)" stroke-dasharray="7 6"/>
+<path d="M50 1453L99 1453" fill="none" stroke="var(--wire)" stroke-width="2.5" marker-end="url(#awire)"/>
+<text x="115" y="1453" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >会话、身份与业务</text>
+<path d="M464 1453L513 1453" fill="none" stroke="var(--fast)" stroke-width="2.5" marker-end="url(#afast)"/>
+<text x="529" y="1453" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >音频与意图判断</text>
+<path d="M856 1453L905 1453" fill="none" stroke="var(--slow)" stroke-width="2.5" marker-end="url(#aslow)" stroke-dasharray="7 6"/>
+<text x="921" y="1453" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >可选大模型</text>
+<path d="M1261 1453L1310 1453" fill="none" stroke="var(--mut)" stroke-width="2.5" marker-end="url(#amut)" stroke-dasharray="7 6"/>
+<text x="1326" y="1453" font-size="20" font-weight="400" fill="var(--mut)" text-anchor="start" class="" >控制与回执</text>
+</svg>

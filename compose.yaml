@@ -1,0 +1,71 @@
+# Local HiveMall deployment. Other projects can run the root Dockerfile independently.
+x-router-env: &router-env
+  SUPPORT_ROUTER_URL: http://router:8002
+  SUPPORT_ROUTER_KEY: ${SUPPORT_ROUTER_KEY:?Set SUPPORT_ROUTER_KEY}
+
+services:
+  router:
+    build: .
+    ports:
+      - "127.0.0.1:8002:8002"
+    environment:
+      SUPPORT_PROJECT_KEYS: '{"hivemall":"${SUPPORT_ROUTER_KEY:?Set SUPPORT_ROUTER_KEY}"}'
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8002/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  gateway:
+    build:
+      context: .
+      dockerfile: integrations/hivemall/Dockerfile
+      target: gateway
+    environment: *router-env
+    ports:
+      - "127.0.0.1:8003:8003"
+    depends_on:
+      router:
+        condition: service_healthy
+
+  agent-redis:
+    profiles: [agent]
+    image: redis:8
+    volumes:
+      - agent-memory:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 12
+
+  agent:
+    profiles: [agent]
+    build:
+      context: .
+      dockerfile: integrations/hivemall/Dockerfile
+      target: agent
+    ports:
+      - "127.0.0.1:8001:8001"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      <<: *router-env
+      HIVEMALL_BASE_URL: ${HIVEMALL_BASE_URL:-http://host.docker.internal:28019}
+      AGENT_REDIS_URL: redis://agent-redis:6379/0
+      AGENT_REQUIRE_KEY: "1"
+      AGENT_SERVICE_KEY: ${AGENT_SERVICE_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.deepseek.com/v1}
+      OPENAI_MODEL: ${OPENAI_MODEL:-deepseek-chat}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      SILICONFLOW_API_KEY: ${SILICONFLOW_API_KEY:-}
+      SILICONFLOW_BASE_URL: ${SILICONFLOW_BASE_URL:-https://api.siliconflow.cn/v1}
+      MILVUS_URI: ${MILVUS_URI:-http://host.docker.internal:19530}
+      HIVEMALL_COLLECTION: ${HIVEMALL_COLLECTION:-hivemall_knowledge}
+    depends_on:
+      router:
+        condition: service_healthy
+      agent-redis:
+        condition: service_healthy
+
+volumes:
+  agent-memory:

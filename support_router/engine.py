@@ -54,9 +54,12 @@ class Knowledge(Model):
     priority: list[Name] = Field(default_factory=list)
     courtesy: list[Name] = Field(default_factory=list)
     denials: dict[Name, list[Name]] = Field(default_factory=dict)
+    denial_scopes: dict[Name, dict[str, list[Name]]] = Field(default_factory=dict)
     combinations: list[Combination] = Field(default_factory=list)
     multiple: Name | None = None
     whole: list[Pattern] = Field(default_factory=list)
+    # A short ordinal is only meaningful after a prompt offering those choices.
+    choice_aliases: dict[Text, str] = Field(default_factory=dict)
     followups: list[Followup] = Field(default_factory=list)
     rules: list[Pattern] = Field(default_factory=list)
 
@@ -125,6 +128,10 @@ class Router:
         self.reset = re.compile(spec.reset) if spec.reset else None
         self.whole = _patterns(spec.whole)
         self.rules = _patterns(spec.rules)
+        self.choices = [
+            (word, re.compile(pattern)) for word, pattern in spec.choice_aliases.items()
+        ]
+        self.scopes = {}
         self.exact = {}
         self.followups = {}
         self.combinations = {}
@@ -132,6 +139,16 @@ class Router:
         references.update(r.intent for r in spec.whole + spec.rules)
         for targets in spec.denials.values():
             references.update(targets)
+        for denial, scopes in spec.denial_scopes.items():
+            if denial not in spec.denials:
+                raise ValueError(f"{denial} 不是已配置的否定意图")
+            self.scopes[denial] = []
+            for expression, targets in scopes.items():
+                pattern = re.compile(expression)
+                if pattern.search("") or not targets:
+                    raise ValueError("否定范围须有匹配条件和对应意图")
+                self.scopes[denial].append((pattern, targets))
+                references.update(targets)
         if spec.multiple:
             references.add(spec.multiple)
         for combo in spec.combinations:
@@ -168,8 +185,14 @@ class Router:
         return value
 
     def _match(self, part, previous):
+        choice = part
+        if previous in self.followups:
+            for word, pattern in self.choices:
+                if pattern.fullmatch(part):
+                    choice = word
+                    break
         for pattern, intent in self.followups.get(previous, ()):
-            if pattern.fullmatch(part):
+            if pattern.fullmatch(choice):
                 return intent, "followup"
         if part in self.exact:
             return self.exact[part], "exact"
@@ -202,7 +225,14 @@ class Router:
             elif intent in spec.denials:
                 if self.reset and self.reset.fullmatch(part):
                     active.clear()
-                for target in spec.denials[intent]:
+                # “查订单，不要念购物车” withdraws only the cart request.
+                scoped = {
+                    target
+                    for pattern, targets in self.scopes.get(intent, ())
+                    if pattern.search(part)
+                    for target in targets
+                }
+                for target in scoped or spec.denials[intent]:
                     active.pop(target, None)
                 denial = (intent, source)
             else:

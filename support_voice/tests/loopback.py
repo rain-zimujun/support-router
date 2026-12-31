@@ -2,7 +2,6 @@
 
 import asyncio
 import base64
-import json
 import math
 import os
 import re
@@ -80,15 +79,6 @@ class Peer:
         self.tasks.add(task)
         task.add_done_callback(self.tasks.discard)
 
-    async def response(self, kind, **kwargs):
-        await self.ws.send_json(
-            {
-                "type": "response.event",
-                "delegation_id": self.delegate,
-                "event": {"type": kind, **kwargs},
-            }
-        )
-
     async def receive(self):
         try:
             async for packet in self.ws.iter_json():
@@ -96,12 +86,9 @@ class Peer:
                 if kind == "session.start":
                     delegation = packet["session"]["delegation"]
                     self.stats["model"] = packet["session"]["model"]
-                    self.stats["backend"] = delegation["responses"]["model"]
+                    self.stats["delegation"] = delegation["type"]
                     self.stats["voice"] = packet["session"]["audio"]["output"]["voice"]
-                    assert delegation["type"] == "responses"
-                    self.stats["tools"] = [
-                        t["name"] for t in delegation["responses"]["tools"]
-                    ]
+                    assert delegation == {"type": "client"}
                     await self.ws.send_json(
                         {
                             "type": "session.started",
@@ -117,12 +104,12 @@ class Peer:
                     and "停止说话" in packet["content"]
                 ):
                     self.stats["holds"] += 1
-                elif kind == "response.item.create":
-                    self.stats["result"] = packet["item"].get("output")
-                elif kind == "response.create":
-                    await self.response("response.created")
-                    await self.response("response.completed")
+                elif kind == "session.commentary.append":
+                    assert packet["delegation_id"] == self.delegate
+                    self.stats["result"] = packet["content"]
                     self.speak(self.stats["result"] or "请继续")
+                elif kind.startswith("response."):
+                    raise AssertionError("client delegation cannot call Responses")
                 elif kind == "session.close":
                     await self.ws.send_json(
                         {
@@ -161,22 +148,9 @@ class Peer:
                 {
                     "type": "session.delegation.created",
                     "offset_ms": ms + 250,
-                    "delegation": {"id": self.delegate, "target": "responses"},
+                    "delegation": {"id": self.delegate, "target": "client"},
                 }
             )
-            await self.response("response.created")
-            await self.response(
-                "response.output_item.done",
-                item={
-                    "type": "function_call",
-                    "name": "consult_support",
-                    "status": "completed",
-                    "call_id": f"c-{ms}",
-                    "id": f"fc-{ms}",
-                    "arguments": json.dumps({"question": text}),
-                },
-            )
-            await self.response("response.completed")
 
 
 def build_fixture(port=15815):
@@ -189,6 +163,7 @@ def build_fixture(port=15815):
     }:
         raise ValueError("Use a local LiveKit test server")
     address = f"http://127.0.0.1:{port}"
+    agent_port = int(os.getenv("VOICE_TEST_AGENT_PORT", "0"))
     private = tempfile.TemporaryDirectory(prefix="voice-test-")
     os.environ.update(
         LIVEKIT_URL=url,
@@ -200,6 +175,10 @@ def build_fixture(port=15815):
         VOICE_ADMIN_INSECURE_LOCAL="1",
         HIVEMALL_BASE_URL=address + "/test-mall",
         VOICE_SPECIALIST_URL="",
+        VOICE_AGENT_URL=f"ws://127.0.0.1:{agent_port}/agent/voice"
+        if agent_port
+        else "",
+        VOICE_AGENT_KEY=os.getenv("VOICE_TEST_AGENT_KEY", ""),
         SUPPORT_ROUTER_URL=address + "/test-router",
         SUPPORT_ROUTER_KEY=secrets.token_urlsafe(32),
         VOICE_MAX_CALLS="1",

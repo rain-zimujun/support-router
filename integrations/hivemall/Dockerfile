@@ -6,6 +6,7 @@ COPY integrations/hivemall/requirements-gateway.txt integrations/hivemall/
 RUN pip install --no-cache-dir -r integrations/hivemall/requirements-gateway.txt
 COPY integrations/__init__.py integrations/
 COPY integrations/hivemall/__init__.py integrations/hivemall/support_gateway.py integrations/hivemall/
+COPY integrations/hivemall/voice_protocol.py integrations/hivemall/
 
 FROM gateway-base AS agent
 ENV AGENT_REQUIRE_KEY=1
@@ -28,7 +29,7 @@ RUN pip install --no-cache-dir -r support_voice/requirements.txt
 COPY support_voice/ support_voice/
 COPY support_router/ support_router/
 COPY projects/hivemall.json projects/
-COPY integrations/hivemall/voice.py integrations/hivemall/voice_admin.py integrations/hivemall/faq_selection.py integrations/hivemall/
+COPY integrations/hivemall/voice.py integrations/hivemall/voice_admin.py integrations/hivemall/voice_client.py integrations/hivemall/faq_selection.py integrations/hivemall/
 RUN mkdir -p /app/private && chown 65534:65534 /app/private && chmod 700 /app/private
 USER 65534:65534
 EXPOSE 8004

@@ -198,3 +198,33 @@ def test_classifier_is_only_used_on_misses_and_can_only_select_faq(monkeypatch, 
             rpc.assert_awaited_once()
 
     asyncio.run(run())
+
+
+def test_mismatched_faq_revision_preserves_clarification(monkeypatch):
+    key = secrets.token_urlsafe(24)
+    app = router_app(DEFAULT_DIR, {"hivemall": key})
+    monkeypatch.delenv("VOICE_SPECIALIST_URL", raising=False)
+    monkeypatch.delenv("VOICE_AGENT_URL", raising=False)
+    monkeypatch.setattr(
+        voice,
+        "make_client",
+        lambda: httpx.AsyncClient(
+            base_url="https://router.invalid",
+            transport=httpx.ASGITransport(app=app),
+            headers={"Authorization": "Bearer " + key},
+        ),
+    )
+    outdated = Mock(return_value=SimpleNamespace(revision="another-version"))
+    monkeypatch.setattr(voice, "load_kb", outdated)
+    classify = AsyncMock(return_value='["ADDRESS"]')
+
+    async def run():
+        async with voice.project() as factory:
+            result = await factory(SimpleNamespace(), "buyer").with_classifier(
+                classify
+            )("甲乙丙", None)
+            assert "你想查订单" in result.text
+            classify.assert_not_called()
+            outdated.assert_called_once()
+
+    asyncio.run(run())

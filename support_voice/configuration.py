@@ -40,7 +40,9 @@ class Duplex(Parameters):
         max_length=80,
         pattern=r"^gpt-live-[0-9][A-Za-z0-9._-]*$",
     )
-    backend: ModelID = "gpt-6-luna"
+    # Read older SQLite records and old admin clients without sending a
+    # Responses model to LiveKit or persisting a dead setting on the next edit.
+    backend: ModelID | None = Field(default=None, exclude=True, repr=False)
     voice: Literal["marin", "cedar", "beacon", "cinder", "stone", "vesper"] = "marin"
 
 

@@ -37,7 +37,6 @@ class Settings:
     gateway_key: str
     model_key: str
     model: str = "gpt-live-1.1"
-    backend: str = "gpt-6-luna"
     voice: str = "marin"
     capacity: int = 4
 
@@ -52,7 +51,6 @@ class Settings:
             gateway_key=os.environ["VOICE_GATEWAY_KEY"],
             model_key=os.getenv("VOICE_OPENAI_API_KEY", ""),
             model=os.getenv("VOICE_MODEL", cls.model),
-            backend=os.getenv("VOICE_BACKEND_MODEL", cls.backend),
             voice=os.getenv("VOICE_NAME", cls.voice),
             capacity=int(os.getenv("VOICE_MAX_CALLS", cls.capacity)),
         )
@@ -75,7 +73,6 @@ class Settings:
                     config.key,
                     config.secret,
                     config.model,
-                    config.backend,
                     config.voice,
                 )
             )
@@ -186,9 +183,7 @@ async def serve_room(
             return
         profile = project(room, caller)
         if call.config.mode == "duplex":
-            model = make_model(
-                profile, api_key=call.key, **call.config.duplex.model_dump()
-            )
+            model = make_model(api_key=call.key, **call.config.duplex.model_dump())
         else:
             model = make_model(api_key=call.key, models=call.config.pipeline)
         try:
@@ -212,9 +207,7 @@ def create_app(project_lifespan, *, make_model=live_model, make_pipeline=Pipelin
     async def lifespan(app):
         settings = Settings.load()
         app.state.voice_store = VoiceStore.load(
-            Duplex(
-                model=settings.model, backend=settings.backend, voice=settings.voice
-            ),
+            Duplex(model=settings.model, voice=settings.voice),
             settings.model_key,
         )
         vad = silero.VAD.load()

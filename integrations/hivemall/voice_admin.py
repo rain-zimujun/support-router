@@ -13,6 +13,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from support_voice.configuration import KeyUnavailable, MissingKey, StaleConfig, Update
 from support_voice.server import verify_gateway
 
+from .voice_client import agent_link
+
 PATH = "/support/voice/admin"
 COOKIE = "hm_voice_admin"
 TOKEN = re.compile(r"^[a-zA-Z0-9_-]{32}$")
@@ -148,7 +150,15 @@ async def logout(request: Request, response: Response):
 @router.get("/config")
 async def get_config(request: Request, name: Admin):
     engine = request.app.state.voice_store
-    return {"admin": name, **await asyncio.to_thread(engine.public)}
+    return settings(name, await asyncio.to_thread(engine.public))
+
+
+def settings(name: str, public: dict):
+    return {
+        "admin": name,
+        "delegation": "agent" if agent_link() else "router",
+        **public,
+    }
 
 
 @router.put("/config")
@@ -164,4 +174,4 @@ async def put_config(change: Update, request: Request, name: Admin):
         raise HTTPException(
             422, "密钥无法读写，请检查服务端加密配置或重新填写"
         ) from None
-    return {"admin": name, **public}
+    return settings(name, public)

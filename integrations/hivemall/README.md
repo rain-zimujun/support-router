@@ -63,10 +63,13 @@ python -m uvicorn integrations.hivemall.main:app --host 127.0.0.1 --port 8001 --
 | --- | --- |
 | `POST /agent/chat` | 传 `user_id`、`token` 和 `message`，以 SSE 接收文本、`[CONFIRM]` 或 `[DONE]` |
 | `POST /agent/confirm` | 用同一用户的 `user_id` 和 `token`，传布尔值 `approved`。没有待确认操作时返回 409 |
+| `WS /agent/voice` | 私网只读委派。须单独配置 `VOICE_AGENT_KEY`，不接收浏览器登录凭证、账号或订单号。[接入说明](../../docs/voice.md#接入现有购物智能体) |
 | `DELETE /agent/history/{user_id}` | 清理该用户的会话和待确认操作 |
 | `GET /health` | 检查进程是否运行 |
 
 加购和取消订单由工具暂停，用户必须在可信页面核对并单独确认。聊天文字不会恢复暂停的写操作。会话存储和模型可能接触业务信息，请按项目隔离并限制访问。
+
+语音使用同一份购物智能体和知识库。每次调用单独限制工具，禁用文字会话的历史和确认流程。简单搜索、购物车摘要、所选商品与订单状态由网页用当前登录态查询。复杂商品问题可以调用 `search_goods`、`get_goods_detail`，知识问题可以调用 `rag_search`。商品工具在语音通道通过受限的网页查询获取资料，不传用户令牌。语音不会调用 `get_my_orders`、加购或取消工具。
 
 ## 知识库与可选向量检索
 

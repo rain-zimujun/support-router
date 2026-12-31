@@ -8,7 +8,7 @@
 
 | 方案 | 默认配置 | 问题处理 |
 | --- | --- | --- |
-| 实时全双工 | OpenAI 的 `gpt-live-1.1`、`gpt-6-luna`，音色 Marin | 原生语音模型持续收发音频，需要时委派后台推理模型调用只读客服工具。 |
+| 实时全双工 | OpenAI 的 `gpt-live-1.1`，音色 Marin | 语音模型持续收发音频。业务问题由应用直接交给现有购物智能体，按需查询商城或知识库。 |
 | 分段语音 | 硅基流动的 `FunAudioLLM/SenseVoiceSmall`、`Qwen/Qwen3-8B`、`FunAudioLLM/CosyVoice2-0.5B`，音色 Claire | 本机 Silero VAD 划分语音，每段发给 ASR。意图路由命中后直接合成语音，只有未知或多意图兜底才请求语言模型。 |
 
 两套方案独立保留模型、音色与密钥。可选择预设或手填兼容当前接口的模型 ID，不能从网页改变服务商地址。保存只检查格式、版本和所需密钥，不消耗模型额度，也不能验证账号是否有相应权限。分段语音使用同一条双向媒体连接，识别在短暂停顿后开始，合成结果按 24 kHz 单声道 PCM 分帧播放。它与全双工模型的轮次处理和插话时机不同。
@@ -20,14 +20,25 @@
 | 一轮对话 | 处理方式 |
 | --- | --- |
 | 问候、短确认、让出话头 | 只有 GPT-Live 的音轨向用户说话。没有第二个合成器，也没有固定循环的等待话术。 |
-| 问订单或售后 | GPT-Live 决定何时委派。Responses 后台模型提取当轮原话，调用唯一的工具 `consult_support`。 |
-| 常见问题和上下文追问 | 工具调用本项目的 HTTP 意图路由。命中就返回知识库话术，保留当前通话的主题标记。 |
+| 问订单或售后 | GPT-Live 采用 `delegation="client"`。应用把委派编号与当轮转写配对，通过 `append_commentary` 将核实后的结果交还给同一个语音模型。 |
+| 常见问题和上下文追问 | 先走 HTTP 意图路由。命中后直接使用已发布话术，保留当前通话的主题标记。用户改口、打断或切换话题时丢弃旧结果。 |
 | 查单 | 通过房间 RPC 请原网页用现有登录态读取用户选中的那笔订单。只返回状态码。没有选单时先提示选择。 |
-| 未识别或多个问题 | 默认让用户澄清。可选用购物助手的只读接口从同版知识库选择最多两条答案。 |
+| 找商品、查购物车 | 明确的搜索和购物车摘要能直接查询。接入智能体后，可根据最近列出的商品回答「第二款多少钱」。预算、比较等复杂条件交给购物模型。 |
+| 政策与未识别问题 | 智能体可调用已有的知识库检索工具。缺资料、命中多个冲突意图、无有效查询结果时给出保守答复或追问。 |
 | 用户说“等我一下” | 控制逻辑优先，撤销旧查询、停止播放并丢弃迟到的音频。网页也会暂停播放。等待中可以静音。 |
 | 用户说“我回来了”或接着问“查进度” | 继续使用原话题。挂断后释放连接，丢弃本次通话的主题。 |
 
-语音入口的常见问题仍经过语音模型，业务委派还会使用后台模型。规则命中省掉了更重的购物助手调用。与纯文字路径的成本、时延不同。语音模型是否委派、是否准确保留否定词，需通过真实语音样本评测。参见 [LiveKit 的 GPT-Live 插件](https://docs.livekit.io/agents/models/realtime/gpt-live/)和 [OpenAI 后台委派指南](https://developers.openai.com/api/docs/guides/live-delegation)。
+全双工始终使用实时语音模型。直接命中能省去额外的购物模型推理。委派时机、转写是否保留否定词和实际首音时延，仍需用真实模型和语音样本评测。
+
+## 接入现有购物智能体
+
+1. 启动[购物助手](../integrations/hivemall/README.md#可选购物助手)和路由。购物助手和语音服务都要配置相同的 `SUPPORT_ROUTER_URL` 与 `SUPPORT_ROUTER_KEY`。聊天模型沿用助手的 `OPENAI_MODEL` 等配置，检索沿用已有的 Milvus 集合及向量服务。
+2. 用 `python -c "import secrets; print(secrets.token_urlsafe(32))"` 生成独立随机密钥，在两个服务的私有环境中填入同一个 `VOICE_AGENT_KEY`。至少 24 个字符，不能复用聊天、FAQ、语音网关或意图路由凭证。仅在语音端配置 `VOICE_AGENT_URL=ws://127.0.0.1:8001/agent/voice`。Compose 内可用 `ws://agent:8001/agent/voice`，跨主机使用 `wss://`。不要把这个地址代理给浏览器。
+3. 重启两个服务。管理后台的「任务委派」显示「商城购物智能体 · 只读」代表已配置。用一通测试电话核实数据与模型连通性。旧版 `duplex.backend` 配置可继续读取，保存后移除。没有配置委派地址时，语音仍可使用意图路由和网页只读查询。
+
+**一次通话，一份临时上下文。** LiveKit 媒体连接跨轮次保持。每次业务委派单独建立一条带 `X-Voice-Agent-Key` 的私有 WebSocket，传递脱敏问题、主题标记和最多三轮临时问答。通话结束即释放，不挂载文字聊天的 Redis 历史，也不会恢复待确认操作。委派服务不可达时回退到项目路由。两种模式都不会通过语音办理加购、取消、退款或支付。
+
+**按问题开放读取。** 模型绑定工具和实际调用前都会检查权限。商品查询只接受搜索词或本次已展示的商品编号。购物车摘要和所选订单状态只由明确的查询意图触发。网页通过 `support.mall` 和 `support.order` 返回必要字段，账号令牌留在网页。知识库检索使用原有的 `rag_search`。未经审核的样例政策不会自动进入知识库。
 
 ## 本机接通真实模型
 
@@ -53,7 +64,7 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 ```
 
-首次未配置模型密钥时可正常启动并进入后台，通话默认关闭。也可在服务端预置 `VOICE_OPENAI_API_KEY` 和 `VOICE_PIPELINE_API_KEY`。为兼容旧部署，在没有已保存配置的情况下，提供了前者就会启用全双工，并读取 `VOICE_MODEL`、`VOICE_BACKEND_MODEL`、`VOICE_NAME` 作为初始值。后台保存后以数据库为准。移除后台密钥将回退到同方案的环境密钥。未配置加密密钥时只能使用环境密钥。密钥解密失败时禁止新通话，检查原加密密钥或重新填写。
+首次未配置模型密钥时可正常启动并进入后台，通话默认关闭。也可在服务端预置 `VOICE_OPENAI_API_KEY` 和 `VOICE_PIPELINE_API_KEY`。在没有已保存配置的情况下，提供了前者就会启用全双工，并读取 `VOICE_MODEL`、`VOICE_NAME` 作为初始值。后台保存后以数据库为准。移除后台密钥将回退到同方案的环境密钥。未配置加密密钥时只能使用环境密钥。密钥解密失败时禁止新通话，检查原加密密钥或重新填写。
 
 4. 在新终端启动语音入口。语音和文字网关各自访问 8002 的路由。
 
@@ -97,8 +108,8 @@ Windows 若能打开信令连接却收不到声音，检查 WebRTC 选中的 ICE
 
 - `support_voice/` 负责票据、语音、等待和按通话隔离状态。新的业务接入可参考 `integrations/hivemall/voice.py`，提供角色提示、业务判定和只读查询，然后用 `create_app` 挂载。项目由服务器固定。业务知识维护在 `projects/hivemall.json`。
 - 私网调用 `POST /support/voice/session`，前端提交 `expected_provider` 以确认告知用户的服务商。若期间切换了服务商则返回 409，调用方不能指定实际模型。旧客户端仍可提交 `{}`。成功返回 `url`、`token` 和 `agent`。每次使用独立随机房间和访客身份，只允许发布麦克风和控制数据。容量不足返回 429。语音进程内的 `VOICE_MAX_CALLS` 默认是 4，每个进程独立计数。入口需另做用户鉴权、限频和全局费用控制。代理禁止缓存、记录票据或转发浏览器的凭证。
-- 可选的语义检索需要运行完整购物助手。在语音和购物助手进程设置相同的 `VOICE_SPECIALIST_KEY`，它必须独立于 `AGENT_SERVICE_KEY`。仅在语音进程设置 `VOICE_SPECIALIST_URL`。允许调用 `POST /agent/voice-answer`，通过 `X-Voice-Specialist-Key` 传密钥。只提交脱敏的 `message` 和知识库 `revision`。模型只能选公开的 FAQ 条目，任何越界、超时或版本不符均维持原澄清。购物助手和语音入口分别配置模型密钥。
-- Docker Compose 可选 `voice` 配置。准备专用环境文件，将 `SUPPORT_ROUTER_KEY` 换成私有值，配置容器可达的 `LIVEKIT_URL` 及浏览器可达的 `LIVEKIT_PUBLIC_URL`，运行 `docker compose --env-file support_voice/.env --profile voice up --build`。LiveKit 服务器独立部署。需要语义检索时额外启用 `agent` 配置，补齐购物助手依赖和密钥，服务内地址可用 `http://agent:8001`。不要向公网暴露开发实例。
+- 旧部署仍可只使用 `POST /agent/voice-answer` 选择公开 FAQ。仅在未设置 `VOICE_AGENT_URL` 时启用 `VOICE_SPECIALIST_URL` 和独立的 `VOICE_SPECIALIST_KEY`。该接口只处理脱敏文本和知识库版本，不能查询购物工具。
+- Docker Compose 单独运行语音时使用 `docker compose --env-file support_voice/.env --profile voice up --build`。若要同时启用购物助手，补齐购物助手依赖、独立凭证和模型配置，使用 `docker compose --env-file support_voice/.env --profile voice --profile agent up --build`。将 `SUPPORT_ROUTER_KEY` 换成私有值，分别配置容器可达的 `LIVEKIT_URL` 及浏览器可达的 `LIVEKIT_PUBLIC_URL`。LiveKit 服务独立部署。不要向公网暴露开发实例。
 
 ## 不连接真实模型的回归
 
@@ -114,5 +125,15 @@ python -m support_voice.tests.loopback
 ```
 
 进入前端仓库按 `docs/support/voice.md` 运行 `npm run test:voice`。音轨经过真实浏览器和 LiveKit 房间，音源为合成测试信号，转写、工具请求和语音输出事件由本机模拟器生成。可验证通话保持、上下文、恢复、静音和释放，不能据此推断真人语音识别准确率、真实模型的插话表现或首音时延。
+
+要把现有购物智能体也纳入联调，给测试语音进程和测试助手进程设置同一个随机 `VOICE_TEST_AGENT_KEY` 和 `VOICE_TEST_AGENT_PORT=15814`，然后重新运行上面的语音模拟器。在另一个安装了购物助手依赖的虚拟环境中运行以下命令。测试助手只监听本机，用真实图和只读工具，模拟聊天模型与知识库内容，不需要业务凭证。
+
+```sh
+python -m pip install -r integrations/hivemall/requirements.txt pytest
+python -m pytest -q integrations/hivemall/tests
+python -m integrations.hivemall.tests.voice_fixture
+```
+
+在使用示例商城数据的前端运行 `npm run test:voice -- --order --agent-fixture`。加上 `--long-hold` 会静默等待 9 分钟，再继续查退款进度、所选订单、购物车、商品和测试知识库。
 
 另可执行 `npm run test:voice:switch`，使用专用的本地测试管理员、VAD 和模拟的 ASR、LLM、TTS 接口。依次拨三通电话，核对修改只影响新通话、FAQ 不请求兜底模型、静默后能继续原话题、关闭入口和注销生效。测试库使用独立临时目录。切勿将这个测试服务对外开放。

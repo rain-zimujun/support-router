@@ -32,6 +32,8 @@ class SupportResult(BaseModel):
         Literal[
             "order.status",
             "product.summary",
+            "product.search",
+            "cart.view",
             "handoff",
             "order.cancel_guide",
             "cart.guide",
@@ -41,6 +43,7 @@ class SupportResult(BaseModel):
     )
     options: list[str] = Field(max_length=8)
     context: str | None = Field(max_length=160)
+    keyword: str | None = Field(default=None, max_length=32)
 
 
 class RouterUnavailable(Exception):
@@ -51,6 +54,29 @@ def _redact(text: str) -> str:
     text = re.sub(r"[\w.+-]+@[\w.-]+\.\w+", "[邮箱]", text, flags=re.ASCII)
     text = re.sub(r"(?:HM)?\d(?:[ -]?\d){6,}", "[号码]", text, flags=re.IGNORECASE)
     return text
+
+
+_SEARCH = re.compile(
+    r"(?:小蜂[，, ]*)?(?:请|麻烦|给我|帮我|能不能|可以|我想|帮忙){0,4}"
+    r"(?:搜(?:索|一搜|一下|下)?|找一?下)(?:一下)?[ ]*"
+    r"(?P<keyword>[\w][\w +.-]{1,31}?)(?:吗|吧|呢|嘛)?[。.!！?？]*"
+)
+_QUALIFIER = re.compile(
+    r"条件|推荐|更|比较|便宜|贵|元|块钱|价格|多少钱|以内|以下|以上|左右|最好|适合|"
+    r"不要|不想|别|取消|退款|查询|我的|订单|密码|电话|地址|付款|购物车|"
+    r"然后|或者|以及|但是|有没有|几款|一[件款台双个副]|那[个款件]|这[个款件]|的$"
+)
+
+
+def search_keyword(text: str) -> str | None:
+    """Only extract an explicit, simple search. Keep comparisons and filters intact."""
+    hit = _SEARCH.fullmatch(text)
+    if not hit:
+        return None
+    keyword = hit["keyword"].strip()
+    if len(keyword) < 2 or _QUALIFIER.search(keyword) or _redact(keyword) != keyword:
+        return None
+    return keyword
 
 
 def make_client() -> httpx.AsyncClient | None:
@@ -98,6 +124,12 @@ async def route_turn(client: httpx.AsyncClient, turn: SupportTurn) -> SupportRes
             raise RouterUnavailable()
         if result.reply.startswith(("[CONFIRM]", "[DONE]")):
             raise RouterUnavailable()
+        # Never accept a tool argument from a generated reply or the remote project.
+        result.keyword = (
+            search_keyword(payload["text"])
+            if result.action == "product.search"
+            else None
+        )
         return result
     except (TimeoutError, httpx.HTTPError, ValidationError) as exc:
         raise RouterUnavailable() from exc

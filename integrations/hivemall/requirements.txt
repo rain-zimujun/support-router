@@ -3,6 +3,7 @@ langchain>=1,<2
 langchain-openai>=1,<2
 langgraph>=1,<2
 python-dotenv>=1.0.0
+websockets>=15,<18
 
 # RAG（Milvus 向量检索）
 pymilvus>=2.4,<4

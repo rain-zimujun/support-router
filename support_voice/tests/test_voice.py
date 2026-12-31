@@ -164,7 +164,7 @@ def test_resume_requires_address_or_business_question():
 
 def test_old_audio_is_suppressed_across_hold_and_resume():
     state = Conversation(AsyncMock(), lambda *_: False)
-    agent = SupportAgent(Profile("客服", "只读", state.query, state.is_question), state)
+    agent = SupportAgent(Profile("客服", state.query, state.is_question), state)
 
     async def source():
         yield "first"

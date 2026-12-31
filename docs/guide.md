@@ -85,7 +85,9 @@ curl -s http://127.0.0.1:8002/v1/projects/hivemall/route \
 - 先做全半角、空白、大小写和 `aliases` 归一。整句例句在加载时建立索引，追问只匹配上轮的 `followups`。
 - `correction` 保留改口后的内容，`whole` 检测跨分句语义，`boundary` 划分短句。比如“快递显示签收了，但我没收到”需要保留两部分。
 - `rules` 按顺序匹配正则表达式，`unless` 表示排除条件。`denials` 只否决对应动作，`priority` 和 `combinations` 决定多项诉求的处理方式。正则只接受由项目维护者审核的配置。
-- 每次改动都补一组易混问法和预期意图。示例见 [多轮回归集](../tests/hivemall_cases.json)。
+- `denial_scopes` 可以按否定分句的对象缩小撤回范围。「帮我查订单，别念购物车」只撤回购物车查询。没有对应范围时沿用 `denials` 的默认值。「算了，不用了」这类整句撤回由 `reset` 处理。
+- `choice_aliases` 把「后面那个」「我选第二项」等口语转成标准选项，只在有相应追问规则时生效。对于疑似转写错误的「转员工」，先问清是否要找人工，不直接转接。
+- 每次改动都补一组易混问法和预期意图。示例见[多轮回归集](../tests/hivemall_cases.json)和[口语回归集](../tests/hivemall_spoken.json)。
 
 ## 独立部署
 

@@ -7,11 +7,12 @@ from contextlib import suppress
 from dataclasses import dataclass
 
 from livekit import rtc
-from livekit.agents import Agent, AgentSession, function_tool, room_io
+from livekit.agents import Agent, AgentSession, room_io
 from livekit.plugins import openai, silero
 from livekit.rtc.participant import PublishDataError
 
 from .control import Conversation, Query
+from .delegation import Delegations
 from .pipeline import Classifier, PipelineAgent, PipelineModel
 
 TOPIC = "support.voice.v1"
@@ -21,7 +22,6 @@ CONTROL = "support.control"
 @dataclass(frozen=True)
 class Profile:
     instructions: str
-    backend: str
     query: Query
     is_question: Callable[[str, str | None], bool]
     names: tuple[str, ...] = ()
@@ -34,10 +34,17 @@ class SupportAgent(Agent):
         self.conversation = conversation
         self.playback = 0
 
-    @function_tool
-    async def consult_support(self, question: str) -> str:
-        """查询项目客服。传用户当前的完整原话，保留否定、改口和短追问，不加身份或历史。仅返回答复或指引。"""
-        return await self.conversation.answer(question)
+        self.delegations = Delegations(conversation, self._speak)
+
+    def _speak(self, text, *, delegation_id):
+        self.duplex_session.append_commentary(text, delegation_id=delegation_id)
+
+    async def on_enter(self):
+        self.duplex_session.on("delegation_created", self.delegations.created)
+
+    async def on_exit(self):
+        self.duplex_session.off("delegation_created", self.delegations.created)
+        await self.delegations.close()
 
     async def realtime_audio_output_node(self, audio, model_settings):
         # A provider may continue generating after a local interruption. Never replay
@@ -53,11 +60,9 @@ class SupportAgent(Agent):
 
 
 def live_model(
-    profile: Profile,
     *,
     api_key: str,
     model: str,
-    backend: str,
     voice: str,
     base_url: str = "https://api.openai.com/v1",
 ):
@@ -67,13 +72,7 @@ def live_model(
         base_url=base_url,
         model=model,
         voice=voice,
-        delegation="responses",
-        responses_options={
-            "model": backend,
-            "instructions": profile.backend,
-            "parallel_tool_calls": False,
-            "tool_choice": "auto",
-        },
+        delegation="client",
     )
 
 
@@ -161,6 +160,8 @@ async def converse(
 
     def changed(action: str):
         agent.playback += 1
+        if not pipeline:
+            agent.delegations.reset()
         if action in {"stop", "hold"}:
             with suppress(RuntimeError):
                 session.interrupt(force=True)
@@ -190,6 +191,8 @@ async def converse(
         action = state.hear(text, final=event.is_final, item_id=event.item_id)
         if action:
             changed(action)
+        if not pipeline and action not in {"hold", "stop"}:
+            agent.delegations.transcript(text, event.item_id)
         if event.is_final and not state.waiting:
             send({"type": "caption", "role": "user", "text": text[:300]})
 
@@ -293,6 +296,8 @@ async def converse(
             await stopped.wait()
     finally:
         state.change("close")
+        if not pipeline:
+            await agent.delegations.close()
         participant.unregister_rpc_method(CONTROL)
         for task in sending:
             task.cancel()

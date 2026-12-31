@@ -7,6 +7,7 @@ from ..tools.cart import add_to_cart, view_cart
 from ..tools.goods import get_goods_detail, search_goods
 from ..tools.order import cancel_order, get_my_orders
 from ..tools.rag import rag_search
+from .voice import VoicePermissions
 
 SYSTEM_PROMPT = """你是 HiveMall 的 AI 购物助手。你可以帮用户：
 - 搜索商品、查看商品详情
@@ -43,5 +44,9 @@ def create_agent(checkpointer):
         rag_search,
     ]
     return build_agent(
-        llm, tools, checkpointer=checkpointer, system_prompt=SYSTEM_PROMPT
+        llm,
+        tools,
+        checkpointer=checkpointer,
+        system_prompt=SYSTEM_PROMPT,
+        middleware=[VoicePermissions()],
     )

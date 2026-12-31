@@ -26,6 +26,7 @@ def replay(router, conversations):
 def main():
     root = Path(__file__).resolve().parent
     conversations = json.loads((root / "tests/hivemall_cases.json").read_bytes())
+    conversations.extend(json.loads((root / "tests/hivemall_spoken.json").read_bytes()))
     router = Router.load(root / "projects/hivemall.json")
     replay(router, conversations)  # warm up once
     timings = sorted(t for _ in range(100) for t in replay(router, conversations))

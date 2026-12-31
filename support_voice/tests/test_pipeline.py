@@ -119,7 +119,8 @@ def test_never_speak_control_or_tool_instructions(bad):
     conversation.query.assert_not_called()
 
 
-def test_wait_cancels_slow_lookup_and_prevents_late_tts(monkeypatch):
+@pytest.mark.parametrize("interrupt", ["hold", "withdraw"])
+def test_interruption_cancels_slow_lookup_and_prevents_late_tts(monkeypatch, interrupt):
     pending = asyncio.Event()
 
     async def query(text, context):
@@ -135,13 +136,17 @@ def test_wait_cancels_slow_lookup_and_prevents_late_tts(monkeypatch):
         agent = PipelineAgent(conv, mock)
         session = Mock()
         monkeypatch.setattr(PipelineAgent, "session", property(lambda self: session))
+        conv.hear("查订单", final=True, item_id="first")
         job = asyncio.create_task(
             agent.on_user_turn_completed(None, SimpleNamespace(text_content="查订单"))
         )
         await pending.wait()
-        conv.change("hold")
-        agent.playback += 1
-        conv.change("resume")
+        if interrupt == "hold":
+            conv.change("hold")
+            agent.playback += 1
+            conv.change("resume")
+        else:
+            conv.hear("算了先不要了", final=True, item_id="next")
         await job
         session.say.assert_not_called()
         mock.audio.assert_not_called()

@@ -95,6 +95,45 @@ def test_superseded_lookup_cannot_change_context_or_speak(command):
     asyncio.run(run())
 
 
+@pytest.mark.parametrize("same_item", [True, False])
+def test_withdrawal_drops_late_account_response_even_without_a_new_tool_call(same_item):
+    async def run():
+        started, cancelled, replied = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
+        async def query(text, _):
+            if text == "帮我查订单":
+                started.set()
+                try:
+                    await asyncio.Event().wait()
+                except asyncio.CancelledError:
+                    cancelled.set()
+                    return Answer("订单已发货", "old-order")
+            assert text == "帮我查订单现在不用了"
+            return Answer("好的，先停在这里。")
+
+        state, queue, speak = call(query)
+        speak.side_effect = lambda *_a, **_kw: replied.set()
+        state.hear("帮我查订单", final=not same_item, item_id="one")
+        queue.transcript("帮我查订单", "one")
+        queue.created(event())
+        await asyncio.wait_for(started.wait(), 1)
+        text = "帮我查订单现在不用了" if same_item else "现在不用了"
+        item = "one" if same_item else "two"
+        state.hear(text, final=True, item_id=item)
+        queue.transcript(text, item)
+        await asyncio.wait_for(cancelled.wait(), 1)
+        if same_item:
+            await asyncio.wait_for(replied.wait(), 1)
+        await queue.close()
+        if same_item:
+            speak.assert_called_once_with("好的，先停在这里。", delegation_id="turn")
+        else:
+            speak.assert_not_called()
+        assert state.context is None
+
+    asyncio.run(run())
+
+
 def test_controller_ignores_late_events_on_hold_and_after_hangup():
     async def run():
         query = AsyncMock(return_value=Answer("好的"))

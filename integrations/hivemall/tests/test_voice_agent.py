@@ -214,6 +214,97 @@ def test_refund_topic_survives_an_unavailable_policy_answer(shop):
     shop.search.assert_called_once()
 
 
+def test_uncertain_turns_retain_only_the_right_topic_and_never_start_a_read(shop):
+    context = None
+    for text, reply in [
+        ("退款", "办理售后"),
+        ("第三个", "只有两项"),
+        ("第二个", "退款进度或到账时间"),
+        ("转员工", "人工客服吗"),
+        ("是，先别转", "不转人工"),
+        ("我没问订单状态", "停在这里"),
+        ("不是让你查购物车", "停在这里"),
+        ("没量已查订单", "暂时没有查询"),
+        ("是的", "暂时没有查询"),
+        ("是，先别查", "停在这里"),
+        ("我下的单现在出控了吗", "是否已出库"),
+        ("先不查", "停在这里"),
+        ("这三现在到哪一步了", "暂时没有查询"),
+        ("快递签收了没，收到怎么办", "实际没拿到"),
+        ("我没拿到", "先别确认收货"),
+    ]:
+        with shop.connect() as ws:
+            ws.send_json({"text": text, "context": context})
+            result = ws.receive_json()
+            assert result["type"] == "answer" and reply in result["text"]
+            context = result.get("context")
+    assert not shop.model.bound
+    shop.search.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("turns", "op", "snapshot", "words"),
+    [
+        (["没量已查订单", "查订单"], "order", {"status": "1"}, "已支付"),
+        (
+            ["没量已查我的购物车", "查购物车"],
+            "cart",
+            {"quantity": 0, "total": 0},
+            "空的",
+        ),
+        (["购物车不用验，帮我查一下订单。"], "order", {"status": "1"}, "已支付"),
+        (["转人工，先别转，帮我查订单"], "order", {"status": "1"}, "已支付"),
+    ],
+)
+def test_only_the_explicitly_requested_lookup_crosses_the_voice_socket(
+    shop, turns, op, snapshot, words
+):
+    context = None
+    for text in turns[:-1]:
+        with shop.connect() as ws:
+            ws.send_json({"text": text, "context": context})
+            prompt = ws.receive_json()
+            assert prompt["type"] == "answer" and prompt["context"]
+            context = prompt["context"]
+    with shop.connect() as ws:
+        ws.send_json({"text": turns[-1], "context": context})
+        assert ws.receive_json() == {"type": "lookup", "op": op}
+        ws.send_json(snapshot)
+        result = ws.receive_json()
+        assert result["type"] == "answer" and words in result["text"]
+    assert not shop.model.bound
+
+
+@pytest.mark.parametrize("relevant", [True, False])
+def test_policy_ordinal_after_reconnect_requires_refund_evidence(shop, relevant):
+    context = None
+    for question in ("怎么退款", "可以吗", "第三个"):
+        with shop.connect() as ws:
+            ws.send_json({"text": question, "context": context})
+            reply = ws.receive_json()
+            context = reply["context"]
+            assert context
+    assert "能不能退款" in reply["text"] and reply["remember"]
+    assert not shop.model.bound
+    answer = "退款条件以商品页说明为准。" if relevant else "在订单详情页申请电子发票。"
+    shop.search.return_value = [[{"entity": {"content": answer}}]]
+    shop.model.responses = [
+        call("rag_search", question="退款条件是什么"),
+        AIMessage(content=answer),
+    ]
+    # Simulate losing the previous history while retaining the validated menu.
+    with shop.connect() as ws:
+        ws.send_json({"text": "第一个", "context": context})
+        result = ws.receive_json()
+        assert result["context"].endswith("/POLICY.refund")
+        if relevant:
+            assert result["text"] == answer
+        else:
+            assert "可靠信息" in result["text"]
+    shop.search.assert_called_once()
+    assert all(names == {"rag_search"} for names in shop.model.bound)
+
+
 def test_search_and_followup_can_only_read_shown_products(shop):
     shop.model.responses = [
         call("search_goods", keyword="耳机"),

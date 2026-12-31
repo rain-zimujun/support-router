@@ -135,7 +135,11 @@ async def _chat_stream(message: str, config: dict):
             yield "data: 客服暂时无法核对你的意图，请稍后再试。本轮没有执行任何操作。\n\n"
             yield "data: [DONE]\n\n"
             return
-        if result.kind in {"answer", "clarify"} or result.action == "handoff":
+        if (
+            result.kind in {"answer", "clarify"}
+            or result.action == "handoff"
+            or (result.intent == "CLARIFY" and result.context)
+        ):
             # 写回当前线程，下一轮只带主题标记。服务端建议动作不能触发工具。
             await agent.aupdate_state(
                 config,

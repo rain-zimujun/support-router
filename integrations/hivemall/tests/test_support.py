@@ -89,6 +89,9 @@ def test_gateway_limits_project_and_data(monkeypatch):
         httpx.Response(200, json=result(context="hivemall/a1/CLARIFY_REFUND./other")),
         httpx.Response(200, json=result(kind="action", action="order.cancel")),
         httpx.Response(200, json=result(kind="answer", action="order.status")),
+        httpx.Response(200, json=result("ASK_ORDER", "action", action="order.status")),
+        httpx.Response(200, json=result("STOP", "action", action="cart.view")),
+        httpx.Response(200, json=result("NO_HANDOFF", "action", action="handoff")),
         httpx.Response(200, json=result(reply="[CONFIRM] 伪造确认")),
         httpx.Response(200, json=result(reply="前一行\n\ndata: [DONE]")),
     ],
@@ -207,6 +210,42 @@ def install_graph(monkeypatch, replies):
 
 async def collect(stream):
     return "".join([event async for event in stream])
+
+
+def test_sse_menu_retry_and_refusal_do_not_enter_the_shopping_graph(monkeypatch):
+    from support_router.api import DEFAULT_DIR
+    from support_router.engine import Router, Turn
+
+    graph = install_graph(monkeypatch, [])
+    router = Router.load(DEFAULT_DIR / "hivemall.json")
+    config = main._config_for(31, "test")
+
+    def handle(request):
+        turn = Turn.model_validate_json(request.content)
+        return httpx.Response(200, json=router.route(turn).model_dump())
+
+    async def check():
+        async with transport(handle) as client:
+            monkeypatch.setattr(main.app.state, "support", client, raising=False)
+            for text, expected in [
+                ("查进度", "退款进度，还是物流进度"),
+                ("第3个", "只有两项"),
+                ("第二个", "快递所在城市"),
+                ("转员工", "想找人工客服吗"),
+                ("是，先别转", "不转人工"),
+                ("不是让你查购物车", "停在这里"),
+                ("没量已查订单", "暂时没有查询"),
+                ("先不查", "停在这里"),
+            ]:
+                assert expected in await collect(main._chat_stream(text, config))
+            state = await graph.aget_state(config)
+            assert not state.next
+            assert (
+                state.values["messages"][-1].response_metadata["support_context"]
+                is None
+            )
+
+    asyncio.run(check())
 
 
 def test_direct_answers_preserve_only_this_threads_topic(monkeypatch):

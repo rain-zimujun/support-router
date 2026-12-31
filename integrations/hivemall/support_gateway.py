@@ -50,6 +50,15 @@ class RouterUnavailable(Exception):
     pass
 
 
+_ACTION_INTENTS = {
+    "order.status": "STATUS",
+    "cart.view": "CART_VIEW",
+    "product.summary": "PRODUCT",
+    "product.search": "PRODUCT_SEARCH",
+    "handoff": "HANDOFF",
+}
+
+
 def _redact(text: str) -> str:
     text = re.sub(r"[\w.+-]+@[\w.-]+\.\w+", "[邮箱]", text, flags=re.ASCII)
     text = re.sub(r"(?:HM)?\d(?:[ -]?\d){6,}", "[号码]", text, flags=re.IGNORECASE)
@@ -116,6 +125,11 @@ async def route_turn(client: httpx.AsyncClient, turn: SupportTurn) -> SupportRes
         response.raise_for_status()
         result = SupportResult.model_validate_json(response.content)
         if (result.kind == "action") != bool(result.action):
+            raise RouterUnavailable()
+        if (
+            result.action in _ACTION_INTENTS
+            and result.intent != _ACTION_INTENTS[result.action]
+        ):
             raise RouterUnavailable()
         if result.context is not None:
             # Only the current intent and an optional bounded topic label.

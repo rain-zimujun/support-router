@@ -205,7 +205,7 @@ async def answer(channel: TurnChannel, turn: VoiceTurn) -> Result:
         raise RouterUnavailable()
     route = await route_turn(state.support, turn)
     result = Result(text=route.reply, context=route.context)
-    if route.context and route.intent in {"MULTI_OTHER", "CLARIFY"}:
+    if route.context and route.intent in {"MULTI_OTHER", "CLARIFY", "ASK_POLICY"}:
         # Keep the offered choices for the next turn, including the order
         # of the topics if a policy lookup follows. Never ask a model to guess.
         result.remember = True
@@ -286,7 +286,16 @@ async def answer(channel: TurnChannel, turn: VoiceTurn) -> Result:
                 [(p.id, p.name) for p in entry.products], ensure_ascii=False
             )
         messages.append(AIMessage(content=content))
-    messages.append(HumanMessage(content=_redact(turn.text)))
+    question = _redact(turn.text)
+    # A menu answer like “第一个” may be all that survives a reconnect.
+    # Only use a topic confirmed by the router for this exact menu revision.
+    if (
+        route.intent == "POLICY"
+        and turn.context == f"hivemall/{route.revision}/ASK_POLICY"
+        and route.context == f"hivemall/{route.revision}/POLICY.refund"
+    ):
+        question = "咨询退款条件。" + question
+    messages.append(HumanMessage(content=question))
     # Same compiled graph, model, tools and RAG collection. Never attach a
     # shopping thread, credentials or a checkpointer to a voice invocation.
     try:
@@ -308,9 +317,9 @@ async def answer(channel: TurnChannel, turn: VoiceTurn) -> Result:
         or len(text) > 300
         or _UNCONFIRMED.search(text)
         or not scope.supported(
-            turn.history[-1].answer + " " + turn.text
+            turn.history[-1].answer + " " + question
             if not products and turn.history and _ORDINAL.fullmatch(turn.text)
-            else turn.text,
+            else question,
             text,
             products=products,
         )

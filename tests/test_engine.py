@@ -55,13 +55,21 @@ def test_conversation(conversation):
         "购物车里有什么我不想听",
         "我下的单现在出控了吗？",
         "这三现在到哪一步了？",
-        "购物车不用验，帮我查一下订单。",
+        "购物车不用验。",
     ],
 )
 def test_private_reads_require_positive_intent(phrase):
     prior = MALL.route(Turn(text="查订单状态")).context
     for context in (None, prior):
         assert MALL.route(Turn(text=phrase, context=context)).action is None
+
+
+@pytest.mark.parametrize("verb", ["验", "念", "面", "读"])
+def test_declined_cart_and_explicit_order_query_read_only_the_order(verb):
+    for prior in (None, "查订单状态", "退款", "我想改地址，还想查发货"):
+        context = MALL.route(Turn(text=prior)).context if prior else None
+        text = f"购物车不用{verb}，帮我查一下订单。"
+        assert MALL.route(Turn(text=text, context=context)).action == "order.status"
 
 
 def test_denied_reads_with_objects_on_either_side_of_the_verb():

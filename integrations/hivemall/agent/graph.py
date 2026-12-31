@@ -20,18 +20,19 @@ SYSTEM_PROMPT = """你是 HiveMall 的 AI 购物助手。你可以帮用户：
 不需要你自己在文字里再啰嗦一遍"请确认"，直接调用工具即可，系统会处理确认环节。"""
 
 
-def create_agent(checkpointer):
-    """
-    构建 ReAct Agent。checkpointer 由调用方（main.py 的 FastAPI lifespan）注入，
-    以便统一管理其生命周期（Redis 连接的建立/关闭），graph.py 本身不关心具体用哪种存储。
-    """
-    llm = ChatOpenAI(
+def create_model(*, streaming: bool):
+    return ChatOpenAI(
         model=os.getenv("OPENAI_MODEL", "deepseek-chat"),
         base_url=os.getenv("OPENAI_BASE_URL")
         or os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1"),
         api_key=os.getenv("OPENAI_API_KEY") or os.getenv("DEEPSEEK_API_KEY"),
-        streaming=True,
+        streaming=streaming,
     )
+
+
+def create_agent(checkpointer):
+    """构建购物 Agent，由服务管理 checkpointer 的生命周期。"""
+    llm = create_model(streaming=True)
     tools = [
         search_goods,
         get_goods_detail,

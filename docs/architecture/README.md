@@ -1,6 +1,6 @@
 # HiveMall 智能客服架构设计草案
 
-> 历史设计资料，保留了拆分前的目录和原始提交链接。当前运行方式请看[商城接入文档](../../integrations/hivemall/README.md)。语音、电话和坐席服务仍属后续规划。
+> 这份历史草案保留拆分前的目录和原始提交链接。当前实现见[商城接入文档](../../integrations/hivemall/README.md)和 [LiveKit 网页通话](../voice.md)。运营商电话与真实坐席仍属后续规划。
 
 基于 [hivemall-api · master · 09f2938](https://github.com/rain-zimujun/hivemall-api/tree/09f2938fd06dbd7e80113cab9df90cc459a9f51c) 的接入提案，适用于商城文字、网页语音与电话来电。本文区分仓库现状和拟新增能力。图中的客服页面、服务、接口与时延目标均处于设计阶段。
 

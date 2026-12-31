@@ -16,6 +16,7 @@ from langgraph.types import Command
 from pydantic import BaseModel, Field, StrictBool
 
 from .agent.graph import create_agent
+from .agent.voice_faq import router as voice_faq
 from .support_gateway import RouterUnavailable, SupportTurn, route_turn
 from .support_gateway import router as support_router
 
@@ -50,6 +51,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="HiveMall AI Assistant", lifespan=lifespan)
 app.include_router(support_router)
+app.include_router(voice_faq)
 
 
 def require_service(x_agent_key: str | None = Header(default=None)):

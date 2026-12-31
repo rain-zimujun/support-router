@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | `support_router` | 8002 | 识别意图、处理多轮主题、返回项目知识库答复与建议 |
 | `integrations.hivemall.support_gateway` | 8003 | 接收网页问题、过滤字段、遮挡常见号码和邮箱、用服务端密钥请求路由 |
+| `integrations.hivemall.voice` | 8004 | 可选的 [LiveKit 语音客服](../../docs/voice.md)，支持双模式配置、等待、恢复和只读咨询 |
 | `integrations.hivemall.main` | 8001 | 可选的 LangGraph 购物助手，支持模型、工具、确认、对话记忆及同一个网关接口 |
 | 外部商城 API | 28019 | 登录、商品、地址、购物车、订单及权限校验 |
 

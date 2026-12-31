@@ -205,6 +205,11 @@ async def answer(channel: TurnChannel, turn: VoiceTurn) -> Result:
         raise RouterUnavailable()
     route = await route_turn(state.support, turn)
     result = Result(text=route.reply, context=route.context)
+    if route.context and route.intent in {"MULTI_OTHER", "CLARIFY"}:
+        # Keep the offered choices for the next turn, including the order
+        # of the topics if a policy lookup follows. Never ask a model to guess.
+        result.remember = True
+        return result
     # “第二个” can answer a previous clarification about refunds or orders.
     # A resolved topic choice takes precedence over a possible product rank.
     product_reference = route.intent in {
@@ -302,7 +307,13 @@ async def answer(channel: TurnChannel, turn: VoiceTurn) -> Result:
         not text
         or len(text) > 300
         or _UNCONFIRMED.search(text)
-        or not scope.supported(turn.text, text, products=products)
+        or not scope.supported(
+            turn.history[-1].answer + " " + turn.text
+            if not products and turn.history and _ORDINAL.fullmatch(turn.text)
+            else turn.text,
+            text,
+            products=products,
+        )
     ):
         return result
     result.text, result.remember = _redact(text), True

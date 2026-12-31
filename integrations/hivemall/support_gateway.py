@@ -117,11 +117,13 @@ async def route_turn(client: httpx.AsyncClient, turn: SupportTurn) -> SupportRes
         result = SupportResult.model_validate_json(response.content)
         if (result.kind == "action") != bool(result.action):
             raise RouterUnavailable()
-        if (
-            result.context
-            and result.context != f"hivemall/{result.revision}/{result.intent}"
-        ):
-            raise RouterUnavailable()
+        if result.context is not None:
+            # Only the current intent and an optional bounded topic label.
+            expected = f"hivemall/{result.revision}/{result.intent}"
+            if len(result.context.rsplit("/", 1)[-1]) > 64 or not re.fullmatch(
+                re.escape(expected) + r"(?:\.[a-z][a-z0-9_]{0,23})?", result.context
+            ):
+                raise RouterUnavailable()
         if result.reply.startswith(("[CONFIRM]", "[DONE]")):
             raise RouterUnavailable()
         # Never accept a tool argument from a generated reply or the remote project.

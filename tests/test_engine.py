@@ -39,10 +39,44 @@ def test_conversation(conversation):
         "我的购物车你先别读",
         "请查询购物车，不要输出结果",
         "我的订单不要播报",
+        "别，念一下购物车",
+        "不要，帮我查订单",
+        "别把我的订单念出来",
+        "不要跟我讲我的订单状态",
+        "不用说，购物车里有什么",
+        "别让我听到这笔订单状态",
+        "我不希望你访问购物车里的东西",
+        "不用提我购物车里的东西",
+        "我没有授权你查订单状态",
+        "你别告诉他我购物车有什么",
+        "不要再把我订单状态讲一遍",
+        "别让其他人知道我的购物车里有什么",
+        "购物车里的商品你先不要说",
+        "购物车里有什么我不想听",
+        "我下的单现在出控了吗？",
+        "这三现在到哪一步了？",
+        "购物车不用验，帮我查一下订单。",
     ],
 )
 def test_private_reads_require_positive_intent(phrase):
-    assert MALL.route(Turn(text=phrase)).action is None
+    prior = MALL.route(Turn(text="查订单状态")).context
+    for context in (None, prior):
+        assert MALL.route(Turn(text=phrase, context=context)).action is None
+
+
+def test_denied_reads_with_objects_on_either_side_of_the_verb():
+    for topic, denial, verb in product(
+        ("我的订单状态", "我购物车里的商品"),
+        ("别", "不要", "不需要", "禁止", "不允许", "我不希望你"),
+        ("念出来", "讲出来", "告诉别人", "读出来", "公开", "说出来"),
+    ):
+        for sentence in (
+            denial + "把" + topic + verb,
+            topic + "你" + denial + verb,
+            denial + "再" + verb + topic,
+        ):
+            result = MALL.route(Turn(text=sentence))
+            assert result.intent == "STOP" and result.action is None, sentence
 
 
 def test_mixed_read_permissions_with_and_without_asr_punctuation():
@@ -147,6 +181,72 @@ def test_uncertain_asr_does_not_immediately_trigger_an_action(heard, choice, exp
     assert initial.action is None and initial.context
     assert MALL.route(Turn(text=choice, context=initial.context)).intent == expected
     assert MALL.route(Turn(text=choice)).action is None
+
+
+@pytest.mark.parametrize(
+    ("first", "choice", "expected"),
+    [
+        ("能不能退款", "那怎么申请", "REFUND_GUIDE"),
+        ("能不能退款", "那怎么取消", "REFUND_WITHDRAW"),
+        ("可以退吗", "退款", "POLICY"),
+        ("能不能退货", "怎么操作", "REFUND_GUIDE"),
+        ("查进度", "第二个", "TRACKING"),
+        ("查进度", "退款", "AFTERSALE"),
+        ("查进度", "前者", "AFTERSALE"),
+        ("我要开票还要查物流", "第二件", "TRACKING"),
+        ("我要开票还要查物流", "第一个", "POLICY"),
+        ("我想查物流还想开票", "第一件", "TRACKING"),
+        ("我想查物流，还想开票", "第二件", "POLICY"),
+    ],
+)
+def test_scoped_followups(first, choice, expected):
+    prompt = MALL.route(Turn(text=first))
+    assert prompt.context and prompt.action is None
+    answer = MALL.route(Turn(text=choice, context=prompt.context))
+    assert answer.intent == expected and answer.source == "followup"
+    assert answer.action is None
+
+
+@pytest.mark.parametrize(
+    ("question", "options"),
+    [
+        ("我想查物流还想开票", ["tracking", "invoice"]),
+        ("我想开发票还想查物流", ["invoice", "tracking"]),
+        ("查进度", ["refundProgress", "tracking"]),
+    ],
+)
+def test_clarification_buttons_follow_spoken_order(question, options):
+    result = MALL.route(Turn(text=question))
+    assert result.options == options
+    assert result.action is None
+
+
+def test_scoped_followups_clear_when_the_subject_changes():
+    policy = MALL.route(Turn(text="能不能退款"))
+    still = MALL.route(Turn(text="可以吗", context=policy.context))
+    assert still.context == policy.context
+    assert MALL.route(Turn(text="怎么弄", context=still.context)).intent == "REFUND_GUIDE"
+    for phrase in ("退货运费谁付", "退款，说错了，发票怎么开", "保修多久"):
+        other = MALL.route(Turn(text=phrase, context=policy.context))
+        assert other.intent == policy.intent == "POLICY"
+        assert other.context != policy.context
+        assert MALL.route(Turn(text="那怎么申请", context=other.context)).intent == "CLARIFY"
+    for context in ("hivemall/old/POLICY.refund", MALL.prefix + "POLICY.unknown"):
+        assert MALL.route(Turn(text="那怎么申请", context=context)).intent == "CLARIFY"
+    mixed = MALL.route(Turn(text="我想查物流还想开票还要改地址"))
+    assert mixed.intent == "MULTI_OTHER" and not mixed.context
+
+
+def test_scoped_followups_reject_duplicate_or_unconditional_topics():
+    broken = MALL.spec.model_copy(deep=True)
+    scoped = next(f for f in broken.followups if f.topic)
+    broken.followups.append(scoped)
+    with pytest.raises(ValueError, match="重复"):
+        Router(broken, "test")
+    broken.followups.pop()
+    scoped.topic.pattern = ".*"
+    with pytest.raises(ValueError, match="空输入"):
+        Router(broken, "test")
 
 
 def test_scopes_are_project_specific():

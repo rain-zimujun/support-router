@@ -118,6 +118,9 @@ def test_rejects_injected_identity_and_actions(shop, extra):
         ("退款", "进度"),
         ("修改收货地址", "地址簿"),
         ("别念我购物车里的商品", "停"),
+        ("不要跟我说购物车里有什么", "停"),
+        ("请不要把我购物车里的商品读出来", "停"),
+        ("我没有授权你查订单状态", "停"),
     ],
 )
 def test_published_replies_and_denials_do_not_invoke_model_or_read_data(
@@ -176,6 +179,39 @@ def test_topic_choices_take_precedence_over_product_ordinals(
         ws.send_json({"text": choice, "context": context})
         assert expected in ws.receive_json()["text"]
     assert not shop.model.bound
+
+
+def test_ambiguous_progress_and_ordered_invoice_questions(shop):
+    for question, prompt, choice in (
+        ("查进度", "退款进度，还是物流进度", "第二个"),
+        ("我想开发票还想查物流", "开发票和查物流", "第二件"),
+        ("我想查物流还想开票", "查物流和开发票", "第一件"),
+    ):
+        with shop.connect() as ws:
+            ws.send_json({"text": question})
+            first = ws.receive_json()
+            assert prompt in first["text"] and first["remember"]
+        with shop.connect() as ws:
+            ws.send_json({"text": choice, "context": first["context"]})
+            assert "快递所在城市" in ws.receive_json()["text"]
+    assert not shop.model.bound
+
+
+def test_refund_topic_survives_an_unavailable_policy_answer(shop):
+    shop.model.responses = [
+        call("rag_search", question="能不能退款"),
+        AIMessage(content="请咨询商家。"),
+    ]
+    with shop.connect() as ws:
+        ws.send_json({"text": "能不能退款"})
+        first = ws.receive_json()
+        assert "可靠信息" in first["text"]
+        assert first["context"].endswith("/POLICY.refund")
+    for question, expected in (("那怎么申请", "联系商家"), ("那怎么取消", "撤回售后")):
+        with shop.connect() as ws:
+            ws.send_json({"text": question, "context": first["context"]})
+            assert expected in ws.receive_json()["text"]
+    shop.search.assert_called_once()
 
 
 def test_search_and_followup_can_only_read_shown_products(shop):

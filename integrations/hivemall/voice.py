@@ -110,6 +110,10 @@ async def project():
                         room, caller, Lookup(op="search", keyword=result.keyword)
                     )
                     reply = describe("search", data)
+                elif result.context:
+                    # A concrete clarification must be heard as written so
+                    # “the second one” still matches the options we offered.
+                    return Answer(reply, result.context)
                 elif result.intent in {"CLARIFY", "MULTI_OTHER"} and classify:
                     try:
                         if kb is None or kb.revision != result.revision:

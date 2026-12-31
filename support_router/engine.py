@@ -32,8 +32,17 @@ class Pattern(Model):
     unless: str | None = None
 
 
+class Topic(Model):
+    name: str = Field(pattern=r"^[a-z][a-z0-9_]{0,23}$")
+    pattern: str = Field(min_length=1)
+    unless: str | None = None
+    options: list[Name] | None = Field(default=None, max_length=8)
+    reply: str | None = Field(default=None, min_length=1, max_length=600, pattern=r"^[^\r\n]+$")
+
+
 class Followup(Model):
     after: list[Name] = Field(min_length=1)
+    topic: Topic | None = None
     choices: dict[str, Name] = Field(min_length=1)
 
 
@@ -134,6 +143,8 @@ class Router:
         self.scopes = {}
         self.exact = {}
         self.followups = {}
+        self.topics = {}
+        self.topic_parents = {}
         self.combinations = {}
         references = {spec.fallback, *spec.priority, *spec.courtesy, *spec.denials}
         references.update(r.intent for r in spec.whole + spec.rules)
@@ -160,9 +171,26 @@ class Router:
         for followup in spec.followups:
             references.update([*followup.after, *followup.choices.values()])
             for previous in followup.after:
+                if topic := followup.topic:
+                    context = f"{previous}.{topic.name}"
+                    if (
+                        len(context) > 64
+                        or context in spec.intents
+                        or context in self.topic_parents
+                    ):
+                        raise ValueError("追问主题过长或重复")
+                    pattern = re.compile(topic.pattern)
+                    if pattern.search(""):
+                        raise ValueError("追问主题不能匹配空输入")
+                    unless = re.compile(topic.unless) if topic.unless else None
+                    self.topics.setdefault(previous, []).append((context, pattern, unless, topic))
+                    self.topic_parents[context] = previous
+                    previous = context
                 self.followups.setdefault(previous, []).extend(
                     (re.compile(pattern), intent) for pattern, intent in followup.choices.items()
                 )
+        for context, parent in self.topic_parents.items():
+            self.followups[context].extend(self.followups.get(parent, ()))
         missing = references - spec.intents.keys()
         if missing:
             raise ValueError(f"未定义的意图 {sorted(missing)}")
@@ -206,8 +234,6 @@ class Router:
         # Explicitly configured whole sentences can include punctuation or conjunctions.
         if value in self.exact:
             return self._match(value, previous)
-        if self.correct:
-            value = self.correct.split(value)[-1]
         combined = _scan(self.whole, value)
         if combined:
             return combined, "rule"
@@ -250,17 +276,33 @@ class Router:
     def route(self, turn: Turn) -> Result:
         context = turn.context or ""
         previous = context[len(self.prefix) :] if context.startswith(self.prefix) else None
-        intent, source = self._classify(self.normalize(turn.text), previous)
+        value = self.normalize(turn.text)
+        if self.correct and len(value) <= 300 and value not in self.exact:
+            value = self.correct.split(value)[-1]
+        intent, source = self._classify(value, previous)
         item = self.spec.intents[intent]
+        context = intent if intent in self.followups else None
+        reply, options = item.reply, item.options
+        # Preserve only a configured topic, never raw words or account data.
+        # A new, explicit question must not inherit the previous subtopic.
+        if len(value) <= 300:
+            for name, pattern, unless, topic in self.topics.get(intent, ()):
+                if (source == "followup" and previous == name) or (
+                    pattern.search(value) and not (unless and unless.search(value))
+                ):
+                    context, reply = name, topic.reply or reply
+                    if topic.options is not None:
+                        options = topic.options
+                    break
         # A context is only a topic hint, scoped to this project's exact knowledge revision.
         return Result(
             project=self.spec.project,
             revision=self.revision,
             intent=intent,
             kind=item.kind,
-            reply=item.reply,
+            reply=reply,
             action=item.action,
-            options=item.options,
+            options=options,
             source=source,
-            context=self.prefix + intent if intent in self.followups else None,
+            context=self.prefix + context if context else None,
         )

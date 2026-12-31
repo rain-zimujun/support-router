@@ -187,6 +187,11 @@ def test_classifier_is_only_used_on_misses_and_can_only_select_faq(monkeypatch, 
             assert "到账时间" in await conv.direct_reply("查进度")
             assert "已支付" in await conv.direct_reply("查一下订单")
             assert "没有替你操作" in await conv.direct_reply("帮我取消订单")
+            assert "查物流和开发票" in await conv.direct_reply("我想查物流还想开票")
+            assert "快递所在城市" in await conv.direct_reply("第一件")
+            assert "可靠信息" in await conv.direct_reply("能不能退款")
+            assert "撤回售后" in await conv.direct_reply("那怎么取消")
+            classify.assert_not_called()
             classify.assert_not_called()
             unknown = await conv.direct_reply("甲乙丙 13800000000 a@b.com")
             assert classify.await_count == 1
